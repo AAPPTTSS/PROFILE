@@ -80,7 +80,7 @@
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
         </div>
         <div>
-          <div class="text-sm font-extrabold tracking-tight text-slate-900">LifeOS</div>
+          <div class="text-sm font-extrabold tracking-tight text-slate-900">AAPPTTSS</div>
           <div id="header-date" class="text-[11px] font-medium text-slate-500">Loading date...</div>
         </div>
       </div>
@@ -563,7 +563,7 @@
               </div>
               <div>
                 <h1 class="text-xl font-extrabold tracking-tight text-white">Clinical Portfolio</h1>
-                <p class="mt-0.5 text-xs font-medium text-slate-300">Personal LifeOS • Shifts, Research & Achievements</p>
+                <p class="mt-0.5 text-xs font-medium text-slate-300">Personal AAPPTTSS • Shifts, Research & Achievements</p>
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -730,7 +730,7 @@
   <!-- ==================== JAVASCRIPT ==================== -->
   <script>
     (() => {
-      const STORAGE_KEY = 'lifeos_unified_v2';
+      const STORAGE_KEY = 'AAPPTTSS_unified_v2';
       const todayDate = new Date();
       const toYMD = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
       const todayStr = toYMD(todayDate);
@@ -1888,7 +1888,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `lifeos-backup-${todayStr}.json`;
+        a.download = `AAPPTTSS-backup-${todayStr}.json`;
         a.click();
         URL.revokeObjectURL(url);
         showToast('Backup exported');
@@ -2070,12 +2070,12 @@
           return;
         }
         if (Notification.permission === 'granted') {
-          sendNotification('LifeOS Alerts Active', 'You will be notified for shifts and scheduled activities.');
+          sendNotification('AAPPTTSS Alerts Active', 'You will be notified for shifts and scheduled activities.');
           return;
         }
         Notification.requestPermission().then(perm => {
           updateNotifButton();
-          if (perm === 'granted') sendNotification('LifeOS Alerts Enabled', 'Notifications are now turned on.');
+          if (perm === 'granted') sendNotification('AAPPTTSS Alerts Enabled', 'Notifications are now turned on.');
           else showToast('Using in-app toast alerts instead');
         });
       });
