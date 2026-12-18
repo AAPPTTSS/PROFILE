@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeOS — Personal Life Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for visual finance charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Sarabun Font (supports crisp English & Thai notes) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            base: '#F8FAFC',
+            surface: '#FFFFFF',
+            ink: '#0F172A',
+            muted: '#64748B',
+            limeAccent: '#A3E635',
+            limeDark: '#4D7C0F',
+            obsidian: '#0F172A',
+          },
+          boxShadow: {
+            soft: '0 4px 24px -4px rgba(15, 23, 42, 0.06)',
+            island: '0 20px 50px -12px rgba(15, 23, 42, 0.45)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      font-family: 'Sarabun', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05);
+    }
+    .island-bar {
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .nav-pill {
+      transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .tab-panel {
+      animation: fadeSlide 0.25s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen bg-base text-ink pb-36 selection:bg-lime-200 selection:text-slate-900">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-lime-400 shadow-sm">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <div>
+          <div class="text-sm font-extrabold tracking-tight text-slate-900">LifeOS</div>
+          <div id="header-date" class="text-[11px] font-medium text-slate-500">Loading date...</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Notifications Button -->
+        <button id="btn-enable-notif" type="button" title="Toggle Notifications" class="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-lime-500 hover:bg-lime-50 hover:text-lime-800">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="notif-label" class="hidden sm:inline">Alerts</span>
+        </button>
+
+        <!-- Focus Timer Trigger -->
+        <button id="btn-toggle-timer-modal" type="button" title="Focus Timer" class="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-900 hover:bg-slate-900 hover:text-lime-400">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span class="hidden sm:inline">Focus</span>
+        </button>
+
+        <!-- Command Palette Trigger -->
+        <button id="btn-open-cmd" type="button" class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-slate-400 hover:bg-white hover:text-slate-900">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="hidden sm:inline">Search</span>
+          <kbd class="hidden rounded bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 sm:inline">Ctrl+K</kbd>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+
+    <!-- ========== TAB 1: HOME (CLEAN OVERVIEW) ========== -->
+    <section id="tab-home" class="tab-panel space-y-6">
+      <!-- Hero Command Center -->
+      <div class="relative overflow-hidden rounded-3xl bg-slate-900 p-6 text-white shadow-xl sm:p-8">
+        <div class="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-lime-400/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-20 left-10 h-56 w-56 rounded-full bg-sky-400/15 blur-3xl"></div>
+
+        <div class="relative z-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div>
+            <div class="mb-2 inline-flex items-center gap-2 rounded-full border border-lime-400/30 bg-lime-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-lime-300">
+              <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-lime-400"></span>
+              <span id="hero-status-badge">Active Overview</span>
+            </div>
+            <h1 id="hero-greeting" class="text-2xl font-extrabold tracking-tight sm:text-3xl">Good Afternoon</h1>
+            <p class="mt-1 text-sm text-slate-300">Your clinical shift countdown, packing checklist, and activity snapshot.</p>
+          </div>
+
+          <!-- Shift Countdown Box (Remaining Time Until Shift Ends / Next Shift) -->
+          <div class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md md:min-w-[260px]">
+            <div id="countdown-label" class="text-[11px] font-semibold uppercase tracking-wider text-lime-300">Checking Shift...</div>
+            <div id="countdown-timer" class="mt-1 font-mono text-2xl font-extrabold tracking-tight text-white">--h --m --s</div>
+            <div id="countdown-sub" class="mt-1 text-xs text-slate-300">No upcoming shift scheduled</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Clean Bento Stat Cards (No Finance / No Research / No Daily Habits) -->
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Today's Shift</span>
+            <span class="rounded-lg bg-lime-100 p-1.5 text-lime-700">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </span>
+          </div>
+          <div id="home-today-shift" class="mt-3 text-xl font-extrabold text-slate-900">Off Day</div>
+          <div id="home-today-loc" class="mt-0.5 text-xs text-slate-500">Rest & review notes</div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Procedures Done</span>
+            <span class="rounded-lg bg-sky-100 p-1.5 text-sky-700">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </span>
+          </div>
+          <div id="home-proc-count" class="mt-3 text-xl font-extrabold text-slate-900">0 / 0</div>
+          <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div id="home-proc-bar" class="h-full rounded-full bg-slate-900 transition-all" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Needs Review</span>
+            <span class="rounded-lg bg-amber-100 p-1.5 text-amber-700">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </span>
+          </div>
+          <div id="home-review-count" class="mt-3 text-xl font-extrabold text-slate-900">0 Topics</div>
+          <div class="mt-0.5 text-xs text-slate-500">Flagged in Knowledge Base</div>
+        </div>
+      </div>
+
+      <!-- Packing & Rotation Checklist -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Packing & Rotation Checklist</h2>
+            <p class="text-xs text-slate-500">Prepare essentials before hospital rotations or trips.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="pack-progress-text" class="text-xs font-bold text-slate-700">0 / 0 packed</span>
+            <div class="h-2 w-24 overflow-hidden rounded-full bg-slate-100">
+              <div id="pack-progress-bar" class="h-full rounded-full bg-lime-500 transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <form id="form-pack" class="mt-4 flex gap-2">
+          <input id="input-pack-item" type="text" placeholder="Add item (e.g., Stethoscope, Scrubs, Train Ticket)..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 outline-none focus:border-slate-900 focus:bg-white" required />
+          <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-lime-400 transition hover:bg-slate-800">Add</button>
+        </form>
+
+        <div id="pack-list" class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
+      </div>
+
+      <!-- Activity Heatmap (GitHub Style) -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="mb-3 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">Activity Heatmap</h2>
+            <p class="text-xs text-slate-500">Last 12 weeks of logged shifts, notes, and actions.</p>
+          </div>
+          <div class="flex items-center gap-1.5 text-[10px] font-medium text-slate-500">
+            <span>Less</span>
+            <span class="h-2.5 w-2.5 rounded-sm bg-slate-100"></span>
+            <span class="h-2.5 w-2.5 rounded-sm bg-lime-200"></span>
+            <span class="h-2.5 w-2.5 rounded-sm bg-lime-400"></span>
+            <span class="h-2.5 w-2.5 rounded-sm bg-lime-600"></span>
+            <span>More</span>
+          </div>
+        </div>
+        <div id="activity-heatmap" class="flex gap-1 overflow-x-auto pb-1 no-scrollbar"></div>
+      </div>
+    </section>
+
+    <!-- ========== TAB 2: SHIFTS, PROCEDURES & CASE REPORTS ========== -->
+    <section id="tab-shifts" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Shifts & Clinical Log</h1>
+          <p class="text-xs text-slate-500">Monthly / Weekly duty calendar, procedure counter, and case reports.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="flex rounded-xl border border-slate-200 bg-white p-1">
+            <button id="btn-shift-month" type="button" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-lime-400">Month</button>
+            <button id="btn-shift-week" type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600">Week</button>
+          </div>
+          <button id="btn-toggle-shift-form" type="button" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-lime-400 transition hover:bg-slate-800">+ Add Shift</button>
+        </div>
+      </div>
+
+      <!-- Shift Summary & Stipend Calculator -->
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Duty Hours</div>
+          <div id="shift-total-hours" class="mt-1 text-xl font-extrabold text-slate-900">0 hrs</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Rate / Shift (THB)</div>
+          <input id="input-shift-rate" type="number" min="0" step="50" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-sm font-bold text-slate-900 outline-none focus:border-slate-900" />
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Estimated Stipend</div>
+          <div id="shift-total-pay" class="mt-1 text-xl font-extrabold text-lime-700">0 THB</div>
+        </div>
+      </div>
+
+      <!-- Add Shift Form -->
+      <form id="form-shift" class="glass-card hidden grid-cols-1 gap-3 rounded-2xl p-4 sm:grid-cols-5">
+        <input id="input-shift-date" type="date" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-slate-900" required />
+        <select id="input-shift-type" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-slate-900">
+          <option value="Morning">Morning (08:00-16:00)</option>
+          <option value="Afternoon">Afternoon (16:00-00:00)</option>
+          <option value="Night">Night (00:00-08:00)</option>
+          <option value="Off">Off Day</option>
+        </select>
+        <input id="input-shift-loc" type="text" placeholder="Ward / Hospital" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-slate-900 sm:col-span-2" required />
+        <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-lime-400 hover:bg-slate-800">Save Shift</button>
+      </form>
+
+      <!-- Calendar Card -->
+      <div class="glass-card rounded-3xl p-4 sm:p-6">
+        <div class="mb-4 flex items-center justify-between">
+          <button id="btn-cal-prev" type="button" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">Prev</button>
+          <h2 id="cal-title" class="text-sm font-extrabold text-slate-900">Month Year</h2>
+          <button id="btn-cal-next" type="button" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">Next</button>
+        </div>
+        <div class="mb-2 grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400">
+          <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+        </div>
+        <div id="shift-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <!-- Collapsible Clinical Procedures Log -->
+      <div class="glass-card overflow-hidden rounded-3xl">
+        <button id="btn-toggle-proc-panel" type="button" class="flex w-full items-center justify-between p-5 text-left transition hover:bg-slate-50">
+          <div class="flex items-center gap-3">
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-lime-400">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </span>
+            <div>
+              <div class="text-sm font-extrabold text-slate-900">Clinical Procedures Log</div>
+              <div id="proc-summary-text" class="text-xs text-slate-500">0 / 0 completed</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="hidden h-2 w-28 overflow-hidden rounded-full bg-slate-100 sm:block">
+              <div id="proc-summary-bar" class="h-full rounded-full bg-lime-500 transition-all" style="width: 0%"></div>
+            </div>
+            <svg id="proc-chevron" class="h-4 w-4 text-slate-500 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </button>
+
+        <div id="proc-panel-body" class="hidden border-t border-slate-100 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="proc-cat-filters" class="flex flex-wrap gap-1.5"></div>
+            <button id="btn-toggle-proc-form" type="button" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-900 hover:text-lime-400">+ Add Procedure</button>
+          </div>
+
+          <form id="form-proc" class="hidden grid-cols-1 gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-12">
+            <input id="input-proc-name" type="text" placeholder="Procedure name (e.g., Endotracheal Intubation)" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-5" required />
+            <select id="input-proc-cat" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-3">
+              <option value="Airway">Airway</option>
+              <option value="IV/Access">IV/Access</option>
+              <option value="Trauma">Trauma</option>
+              <option value="Cardiac">Cardiac</option>
+              <option value="Other">Other</option>
+            </select>
+            <input id="input-proc-target" type="number" min="1" value="10" placeholder="Target" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-2" required />
+            <button type="submit" class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-lime-400 sm:col-span-2">Save</button>
+          </form>
+
+          <div id="proc-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Collapsible Case Reports & Attachments -->
+      <div class="glass-card overflow-hidden rounded-3xl">
+        <button id="btn-toggle-case-panel" type="button" class="flex w-full items-center justify-between p-5 text-left transition hover:bg-slate-50">
+          <div class="flex items-center gap-3">
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-700">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </span>
+            <div>
+              <div class="text-sm font-extrabold text-slate-900">Case Reports & Attachments</div>
+              <div id="case-summary-text" class="text-xs text-slate-500">0 reports attached</div>
+            </div>
+          </div>
+          <svg id="case-chevron" class="h-4 w-4 text-slate-500 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+
+        <div id="case-panel-body" class="hidden border-t border-slate-100 p-5 space-y-4">
+          <form id="form-case" class="grid grid-cols-1 gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 sm:grid-cols-12">
+            <input id="input-case-title" type="text" placeholder="Case title (e.g., Acute STEMI Transfer)" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-4" required />
+            <select id="input-case-cat" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-2">
+              <option value="Trauma">Trauma</option>
+              <option value="Cardiac">Cardiac</option>
+              <option value="Medical">Medical</option>
+              <option value="OB/GYN">OB/GYN</option>
+              <option value="Pediatric">Pediatric</option>
+            </select>
+            <input id="input-case-date" type="date" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-2" />
+            <input id="input-case-link" type="url" placeholder="Drive / PDF URL (optional)" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-4" />
+            <input id="input-case-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" class="text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-200 file:px-3 file:py-1.5 file:text-xs file:font-semibold sm:col-span-9" />
+            <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-lime-400 hover:bg-slate-800 sm:col-span-3">Add Report</button>
+          </form>
+
+          <div id="case-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== TAB 3: STUDY (PERSONAL KNOWLEDGE BASE) ========== -->
+    <section id="tab-study" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Knowledge Base</h1>
+          <p class="text-xs text-slate-500">Save and update clinical guidelines, disease notes, and key takeaways.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-filter-review" type="button" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 transition hover:bg-amber-100">Needs Review</button>
+          <button id="btn-toggle-study-form" type="button" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-lime-400 hover:bg-slate-800">+ Add Entry</button>
+        </div>
+      </div>
+
+      <!-- Search & Interactive Differential / Knowledge Map -->
+      <div class="glass-card rounded-3xl p-5 space-y-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">Differential & Knowledge Map</h2>
+            <p class="text-xs text-slate-500">Search a symptom, keyword, or disease to link matching notes and guidelines.</p>
+          </div>
+          <div class="relative w-full sm:w-72">
+            <svg class="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="input-study-search" type="text" placeholder="Search (e.g., shock, airway, ECG)..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 outline-none focus:border-slate-900 focus:bg-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <!-- Interactive SVG Map -->
+          <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/80 lg:col-span-8">
+            <svg id="study-map-svg" viewBox="0 0 640 300" class="h-64 w-full select-none sm:h-72"></svg>
+          </div>
+          <!-- Selected Node Detail / Guideline Preview -->
+          <div id="study-map-detail" class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 lg:col-span-4">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Selected Node</div>
+              <div class="mt-2 text-xs text-slate-500">Click any disease node on the map to view its notes and updated guideline.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Auto Summary Strip for Recent Knowledge Updates -->
+        <div id="study-auto-summary" class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-lime-200 bg-lime-50/60 px-4 py-2.5 text-xs text-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full bg-lime-500"></span>
+            <span id="study-summary-text" class="font-semibold">Loading knowledge summary...</span>
+          </div>
+          <span id="study-summary-links" class="text-[11px] font-bold text-lime-800"></span>
+        </div>
+      </div>
+
+      <form id="form-study" class="glass-card hidden grid-cols-1 gap-3 rounded-2xl p-4 sm:grid-cols-2">
+        <input id="input-study-topic" type="text" placeholder="Topic / Disease (e.g., Cardiac Arrest, Sepsis)" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-slate-900" required />
+        <input id="input-study-guideline" type="text" placeholder="Guideline / Version (e.g., Updated 2025)" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-slate-900" />
+        <textarea id="input-study-notes" rows="2" placeholder="Key takeaways, dosages, or clinical pearls..." class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-2" required></textarea>
+        <input id="input-study-link" type="url" placeholder="Reference URL (optional)" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-slate-900" />
+        <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-lime-400 hover:bg-slate-800">Save Entry</button>
+      </form>
+
+      <div id="study-list" class="grid grid-cols-1 gap-4 sm:grid-cols-2"></div>
+    </section>
+
+    <!-- ========== TAB 4: RESEARCH (KANBAN BOARD) ========== -->
+    <section id="tab-research" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Research Tracker</h1>
+          <p class="text-xs text-slate-500">Manage milestones from data collection to final submission.</p>
+        </div>
+        <button id="btn-toggle-res-form" type="button" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-lime-400 hover:bg-slate-800">+ Add Task</button>
+      </div>
+
+      <form id="form-res" class="glass-card hidden grid-cols-1 gap-2.5 rounded-2xl p-4 sm:grid-cols-4">
+        <input id="input-res-title" type="text" placeholder="Task title (e.g., Clean Excel dataset)" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-2" required />
+        <select id="input-res-status" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-slate-900">
+          <option value="To Do">To Do</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Review">Review</option>
+          <option value="Done">Done</option>
+        </select>
+        <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-lime-400 hover:bg-slate-800">Add Task</button>
+      </form>
+
+      <div id="research-board" class="grid grid-cols-1 gap-4 md:grid-cols-4"></div>
+
+      <!-- Research File & Version Vault -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Research File & Version Vault</h2>
+            <p class="text-xs text-slate-500">Track versions, highlight the latest file, and filter by category.</p>
+          </div>
+          <button id="btn-toggle-rfile-form" type="button" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-900 transition hover:bg-slate-900 hover:text-lime-400">+ Add File</button>
+        </div>
+
+        <!-- Add File Form -->
+        <form id="form-rfile" class="hidden grid-cols-1 gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 sm:grid-cols-12">
+          <input id="input-rfile-name" type="text" placeholder="File name (e.g., Thesis_Chapter3_Clean)" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-4" required />
+          <input id="input-rfile-ver" type="text" placeholder="Ver (e.g., v2.1)" value="v1.0" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-2" />
+          <select id="input-rfile-cat" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-2">
+            <option value="Proposal">Proposal</option>
+            <option value="Data">Data</option>
+            <option value="Manuscript">Manuscript</option>
+            <option value="Slide">Slide</option>
+            <option value="Ref">Ref</option>
+          </select>
+          <select id="input-rfile-status" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-2">
+            <option value="Draft">Draft</option>
+            <option value="Final">Final</option>
+            <option value="Submitted">Submitted</option>
+            <option value="Archive">Archive</option>
+          </select>
+          <input id="input-rfile-date" type="date" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-2" />
+          <input id="input-rfile-link" type="url" placeholder="Google Drive / OneDrive / PDF URL (optional)" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-6" />
+          <input id="input-rfile-note" type="text" placeholder="What changed in this version?" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-4" />
+          <button type="submit" class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-lime-400 hover:bg-slate-800 sm:col-span-2">Save File</button>
+        </form>
+
+        <!-- Search & Category Filter -->
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div id="rfile-cat-filters" class="flex flex-wrap gap-1.5"></div>
+          <input id="input-rfile-search" type="text" placeholder="Search files..." class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs outline-none focus:border-slate-900 sm:w-52" />
+        </div>
+
+        <div id="rfile-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ========== TAB 5: FINANCE (VISUAL CHARTS) ========== -->
+    <section id="tab-finance" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Finance</h1>
+          <p class="text-xs text-slate-500">Quick entries with visual spending breakdowns and monthly budget tracking.</p>
+        </div>
+        <div class="glass-card flex items-center gap-2 rounded-2xl px-3.5 py-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Monthly Budget</span>
+          <input id="input-budget" type="number" min="0" step="100" class="w-28 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-right text-xs font-extrabold text-slate-900 outline-none focus:border-slate-900" />
+          <span class="text-xs font-bold text-slate-500">THB</span>
+        </div>
+      </div>
+
+      <!-- Budget Progress Bar -->
+      <div class="glass-card rounded-2xl p-5">
+        <div class="mb-2 flex items-center justify-between text-xs font-bold">
+          <span class="text-slate-600">Budget Usage</span>
+          <span id="fin-budget-text" class="text-slate-900">0 / 0 THB</span>
+        </div>
+        <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+          <div id="fin-budget-bar" class="h-full rounded-full bg-lime-500 transition-all" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Quick Add Form -->
+      <form id="form-fin" class="glass-card grid grid-cols-1 gap-2.5 rounded-2xl p-4 sm:grid-cols-12">
+        <input id="input-fin-amount" type="number" min="1" step="any" placeholder="Amount" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-slate-900 sm:col-span-2" required />
+        <select id="input-fin-type" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-slate-900 sm:col-span-2">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+        <select id="input-fin-cat" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-slate-900 sm:col-span-2">
+          <option value="Food">Food</option>
+          <option value="Transport">Transport</option>
+          <option value="Supplies">Supplies</option>
+          <option value="Bills">Bills</option>
+          <option value="Other">Other</option>
+        </select>
+        <input id="input-fin-note" type="text" placeholder="Note (optional)" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-slate-900 sm:col-span-4" />
+        <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-lime-400 transition hover:bg-slate-800 sm:col-span-2">Add</button>
+      </form>
+
+      <!-- Visual Charts -->
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="glass-card rounded-3xl p-5">
+          <h2 class="mb-3 text-xs font-extrabold uppercase tracking-wider text-slate-500">Expenses by Category</h2>
+          <div class="relative h-56 w-full">
+            <canvas id="chart-cat"></canvas>
+          </div>
+        </div>
+        <div class="glass-card rounded-3xl p-5">
+          <h2 class="mb-3 text-xs font-extrabold uppercase tracking-wider text-slate-500">Income vs Expense</h2>
+          <div class="relative h-56 w-full">
+            <canvas id="chart-bar"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Entries -->
+      <div class="glass-card rounded-3xl p-5">
+        <h2 class="mb-3 text-xs font-extrabold uppercase tracking-wider text-slate-500">Recent Entries</h2>
+        <div id="fin-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ========== TAB 6: PROFILE & PORTFOLIO ========== -->
+    <section id="tab-profile" class="tab-panel hidden space-y-6">
+      <!-- Profile Banner Card -->
+      <div class="glass-card overflow-hidden rounded-3xl">
+        <div class="relative bg-slate-900 px-6 py-7 text-white">
+          <div class="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-lime-400/20 blur-2xl"></div>
+          <div class="pointer-events-none absolute -bottom-16 left-8 h-40 w-40 rounded-full bg-sky-400/20 blur-2xl"></div>
+
+          <div class="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-4">
+              <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-lime-400 text-xl font-extrabold text-slate-900 shadow-lg">
+                OS
+              </div>
+              <div>
+                <h1 class="text-xl font-extrabold tracking-tight text-white">Clinical Portfolio</h1>
+                <p class="mt-0.5 text-xs font-medium text-slate-300">Personal LifeOS • Shifts, Research & Achievements</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-export-json" type="button" class="rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-bold text-white backdrop-blur transition hover:bg-white/20">Export JSON</button>
+              <label class="cursor-pointer rounded-xl bg-lime-400 px-3.5 py-2 text-xs font-bold text-slate-900 transition hover:bg-lime-300">
+                Import JSON
+                <input id="input-import-json" type="file" accept=".json" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6">
+          <!-- Auto-synced Stats -->
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4 text-center">
+              <div id="prof-hours" class="text-2xl font-extrabold text-slate-900">0</div>
+              <div class="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Duty Hours</div>
+            </div>
+            <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4 text-center">
+              <div id="prof-procs" class="text-2xl font-extrabold text-slate-900">0</div>
+              <div class="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Procedures</div>
+            </div>
+            <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4 text-center">
+              <div id="prof-study" class="text-2xl font-extrabold text-slate-900">0</div>
+              <div class="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">KB Entries</div>
+            </div>
+            <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4 text-center">
+              <div id="prof-research" class="text-2xl font-extrabold text-slate-900">0</div>
+              <div class="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Research Tasks</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity & Achievement Timeline -->
+      <div class="glass-card rounded-3xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Activities & Achievements</h2>
+            <p class="text-xs text-slate-500">Add events with optional reminder times for alerts.</p>
+          </div>
+          <button id="btn-toggle-ach-form" type="button" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-lime-400 hover:bg-slate-800">+ Add Activity</button>
+        </div>
+
+        <form id="form-ach" class="hidden grid-cols-1 gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 sm:grid-cols-12">
+          <input id="input-ach-title" type="text" placeholder="Title (e.g., Simulation Workshop)" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-4" required />
+          <select id="input-ach-cat" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-2">
+            <option value="Clinical">Clinical</option>
+            <option value="Research">Research</option>
+            <option value="Leadership">Leadership</option>
+            <option value="Award">Award</option>
+          </select>
+          <input id="input-ach-date" type="date" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-2" />
+          <input id="input-ach-time" type="time" title="Reminder time (optional)" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-2" />
+          <button type="submit" class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-lime-400 hover:bg-slate-800 sm:col-span-2">Save</button>
+        </form>
+
+        <div id="ach-timeline" class="space-y-3"></div>
+      </div>
+
+      <!-- Certifications & License Renewals Tracker -->
+      <div class="glass-card rounded-3xl p-6 space-y-4">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Certifications & Renewals</h2>
+            <p class="text-xs text-slate-500">Track license expiry dates (ACLS, PALS, NALS, BLS) with auto renewal alerts.</p>
+          </div>
+          <button id="btn-toggle-cert-form" type="button" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-lime-400 hover:bg-slate-800">+ Add Cert</button>
+        </div>
+
+        <form id="form-cert" class="hidden grid-cols-1 gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 sm:grid-cols-12">
+          <input id="input-cert-name" type="text" placeholder="Cert name (e.g., ACLS, PALS, NALS)" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-4" required />
+          <input id="input-cert-issuer" type="text" placeholder="Issuer (e.g., AHA / Thai Resuscitation)" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-3" />
+          <input id="input-cert-expiry" type="date" title="Expiry Date" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-slate-900 sm:col-span-3" required />
+          <button type="submit" class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-lime-400 hover:bg-slate-800 sm:col-span-2">Save</button>
+        </form>
+
+        <div id="cert-list" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FLOATING DYNAMIC ISLAND BOTTOM DOCK ==================== -->
+  <div class="fixed inset-x-0 bottom-4 z-40 flex flex-col items-center gap-2 px-3 pointer-events-none">
+    <!-- Expandable Focus Timer Pill (visible when timer is active) -->
+    <div id="island-timer-pill" class="pointer-events-auto hidden items-center gap-2.5 rounded-full bg-slate-900 px-4 py-1.5 text-xs font-bold text-white shadow-island border border-white/15">
+      <span class="h-2 w-2 animate-pulse rounded-full bg-lime-400"></span>
+      <span id="island-timer-display" class="font-mono text-lime-300">25:00</span>
+      <button id="btn-island-timer-stop" type="button" class="text-[10px] font-bold uppercase text-slate-400 hover:text-white">Stop</button>
+    </div>
+
+    <!-- Main Dynamic Island Navigation Dock -->
+    <nav class="island-bar pointer-events-auto flex items-center gap-1 rounded-full p-1.5 shadow-island" aria-label="Main Navigation">
+      <button data-tab="home" class="nav-pill flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-slate-400 hover:text-white">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span class="nav-label hidden">Home</span>
+      </button>
+      <button data-tab="shifts" class="nav-pill flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-slate-400 hover:text-white">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span class="nav-label hidden">Shifts</span>
+      </button>
+      <button data-tab="study" class="nav-pill flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-slate-400 hover:text-white">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span class="nav-label hidden">Study</span>
+      </button>
+      <button data-tab="research" class="nav-pill flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-slate-400 hover:text-white">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span class="nav-label hidden">Research</span>
+      </button>
+      <button data-tab="finance" class="nav-pill flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-slate-400 hover:text-white">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+        <span class="nav-label hidden">Finance</span>
+      </button>
+      <button data-tab="profile" class="nav-pill flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-slate-400 hover:text-white">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="nav-label hidden">Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Floating Quick Scratchpad Button -->
+  <button id="btn-open-pad" type="button" title="Quick Scratchpad" class="fixed bottom-24 right-4 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 shadow-lg transition hover:scale-105 hover:bg-slate-900 hover:text-lime-400 sm:bottom-6 sm:right-6">
+    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+  </button>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Quick Scratchpad Modal -->
+  <div id="modal-pad" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl">
+      <div class="mb-3 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900">Quick Capture Scratchpad</h3>
+        <button id="btn-close-pad" type="button" class="text-xs font-bold text-slate-400 hover:text-slate-900">Close</button>
+      </div>
+      <textarea id="input-scratchpad" rows="6" placeholder="Jot down quick notes, doses, or ideas during shift..." class="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-900 outline-none focus:border-slate-900"></textarea>
+      <div class="mt-2 text-right text-[11px] text-slate-400">Auto-saved locally</div>
+    </div>
+  </div>
+
+  <!-- Focus Timer Modal -->
+  <div id="modal-timer" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-xs rounded-3xl bg-white p-6 text-center shadow-2xl">
+      <h3 class="text-sm font-extrabold text-slate-900">Focus Timer</h3>
+      <p class="mt-1 text-xs text-slate-500">Runs live inside your Dynamic Island.</p>
+      <div class="mt-4 flex justify-center gap-2">
+        <button data-mins="25" class="btn-start-timer rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-lime-400 hover:bg-slate-800">25 min</button>
+        <button data-mins="50" class="btn-start-timer rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100">50 min</button>
+      </div>
+      <button id="btn-close-timer" type="button" class="mt-4 text-xs font-semibold text-slate-400 hover:text-slate-800">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal -->
+  <div id="modal-cmd" class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-900/40 p-4 pt-24 backdrop-blur-sm">
+    <div class="w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl">
+      <input id="input-cmd" type="text" placeholder="Jump to tab or search notes..." class="w-full border-b border-slate-100 px-5 py-3.5 text-sm text-slate-900 outline-none" />
+      <div id="cmd-results" class="max-h-64 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-box" class="fixed left-1/2 top-16 z-50 -translate-x-1/2 space-y-2 pointer-events-none"></div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    (() => {
+      const STORAGE_KEY = 'lifeos_unified_v2';
+      const todayDate = new Date();
+      const toYMD = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      const todayStr = toYMD(todayDate);
+      const uid = (p='id') => `${p}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`;
+
+      const defaultState = {
+        shiftRate: 600,
+        budget: 10000,
+        scratchpad: '',
+        shifts: [
+          { id: uid('s'), date: todayStr, type: 'Morning', location: 'ER Department' },
+          { id: uid('s'), date: toYMD(new Date(Date.now() + 86400000)), type: 'Afternoon', location: 'Trauma Bay' }
+        ],
+        packing: [
+          { id: uid('p'), label: 'Stethoscope & Penlight', done: true },
+          { id: uid('p'), label: 'Clinical Scrubs & ID Badge', done: false },
+          { id: uid('p'), label: 'Rotation Documents', done: false }
+        ],
+        procedures: [
+          { id: uid('pr'), name: 'IV Cannulation', category: 'IV/Access', done: 12, target: 20 },
+          { id: uid('pr'), name: 'Endotracheal Intubation', category: 'Airway', done: 4, target: 10 },
+          { id: uid('pr'), name: 'C-Spine Immobilization', category: 'Trauma', done: 6, target: 10 },
+          { id: uid('pr'), name: '12-Lead ECG Interpretation', category: 'Cardiac', done: 9, target: 15 }
+        ],
+        cases: [],
+        study: [
+          { id: uid('st'), topic: 'Shock & Fluid Resuscitation', guideline: 'Personal Notes 2026', notes: 'Monitor MAP >= 65 mmHg, lactate clearance, early vasopressor if refractory.', link: '', needsReview: true, updated: todayStr },
+          { id: uid('st'), topic: 'Airway Management Checklist', guideline: 'Clinical Summary', notes: 'Pre-oxygenation, RSI drugs, backup supraglottic device ready.', link: '', needsReview: false, updated: todayStr }
+        ],
+        research: [
+          { id: uid('r'), title: 'Finalize methodology section', status: 'In Progress' },
+          { id: uid('r'), title: 'Clean dataset & verify outliers', status: 'To Do' },
+          { id: uid('r'), title: 'Literature review table', status: 'Done' }
+        ],
+        researchFiles: [
+          { id: uid('rf'), name: 'Thesis_Manuscript_Clean', version: 'v2.0', category: 'Manuscript', status: 'Draft', date: todayStr, link: '', note: 'Updated discussion & citations', isLatest: true },
+          { id: uid('rf'), name: 'Raw_Dataset_Coded', version: 'v1.2', category: 'Data', status: 'Final', date: todayStr, link: '', note: 'Verified missing values', isLatest: false }
+        ],
+        finance: [
+          { id: uid('f'), amount: 120, type: 'expense', category: 'Food', note: 'Lunch on shift', date: todayStr },
+          { id: uid('f'), amount: 5000, type: 'income', category: 'Other', note: 'Monthly stipend', date: todayStr },
+          { id: uid('f'), amount: 450, type: 'expense', category: 'Transport', note: 'Train ticket', date: todayStr }
+        ],
+        achievements: [
+          { id: uid('a'), title: 'Started Clinical Rotation', category: 'Clinical', date: todayStr, time: '', notified: true }
+        ],
+        certifications: [
+          { id: uid('cert'), name: 'ACLS', issuer: 'AHA', expiry: toYMD(new Date(Date.now() + 45 * 86400000)) },
+          { id: uid('cert'), name: 'PALS', issuer: 'AHA', expiry: toYMD(new Date(Date.now() + 180 * 86400000)) },
+          { id: uid('cert'), name: 'NALS', issuer: 'NRP', expiry: toYMD(new Date(Date.now() - 5 * 86400000)) }
+        ],
+        heatmap: { [todayStr]: 2 }
+      };
+
+      let state = loadState();
+      let currentTab = 'home';
+      let shiftView = 'month';
+      let calCursor = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1);
+      let procCatFilter = 'All';
+      let studyReviewOnly = false;
+      let studySearchQuery = '';
+      let selectedStudyId = null;
+      let rfileCatFilter = 'All';
+      let rfileSearch = '';
+      let chartCat = null;
+      let chartBar = null;
+      let focusTimerInterval = null;
+      let focusSecondsLeft = 0;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            ...structuredClone(defaultState),
+            ...parsed,
+            shifts: Array.isArray(parsed.shifts) ? parsed.shifts : defaultState.shifts,
+            packing: Array.isArray(parsed.packing) ? parsed.packing : defaultState.packing,
+            procedures: Array.isArray(parsed.procedures) ? parsed.procedures : defaultState.procedures,
+            cases: Array.isArray(parsed.cases) ? parsed.cases : [],
+            study: Array.isArray(parsed.study) ? parsed.study : defaultState.study,
+            research: Array.isArray(parsed.research) ? parsed.research : defaultState.research,
+            researchFiles: Array.isArray(parsed.researchFiles) ? parsed.researchFiles : defaultState.researchFiles,
+            finance: Array.isArray(parsed.finance) ? parsed.finance : defaultState.finance,
+            achievements: Array.isArray(parsed.achievements) ? parsed.achievements : defaultState.achievements,
+            certifications: Array.isArray(parsed.certifications) ? parsed.certifications : defaultState.certifications,
+            heatmap: parsed.heatmap && typeof parsed.heatmap === 'object' ? parsed.heatmap : {}
+          };
+        } catch {
+          return structuredClone(defaultState);
+        }
+      }
+
+      function saveState(bumpHeat = false) {
+        if (bumpHeat) {
+          state.heatmap[todayStr] = (state.heatmap[todayStr] || 0) + 1;
+        }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+
+      function showToast(msg) {
+        const box = document.getElementById('toast-box');
+        const el = document.createElement('div');
+        el.className = 'rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-lg border border-white/10';
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+
+      // Header Date
+      document.getElementById('header-date').textContent = todayDate.toLocaleDateString('en-US', {
+        weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+      });
+
+      // ==================== NAVIGATION (DYNAMIC ISLAND) ====================
+      function switchTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        const panel = document.getElementById(`tab-${tab}`);
+        if (panel) panel.classList.remove('hidden');
+
+        document.querySelectorAll('.nav-pill').forEach(btn => {
+          const isActive = btn.dataset.tab === tab;
+          const label = btn.querySelector('.nav-label');
+          if (isActive) {
+            btn.classList.add('bg-lime-400', 'text-slate-900');
+            btn.classList.remove('text-slate-400', 'hover:text-white');
+            if (label) label.classList.remove('hidden');
+          } else {
+            btn.classList.remove('bg-lime-400', 'text-slate-900');
+            btn.classList.add('text-slate-400', 'hover:text-white');
+            if (label) label.classList.add('hidden');
+          }
+        });
+
+        if (tab === 'home') renderHome();
+        if (tab === 'shifts') renderShifts();
+        if (tab === 'study') renderStudy();
+        if (tab === 'research') renderResearch();
+        if (tab === 'finance') renderFinance();
+        if (tab === 'profile') renderProfile();
+      }
+
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // ==================== SHIFT TIME HELPERS ====================
+      function getShiftRange(shift) {
+        const [y, m, d] = shift.date.split('-').map(Number);
+        let start = new Date(y, m - 1, d, 8, 0, 0);
+        if (shift.type === 'Afternoon') start = new Date(y, m - 1, d, 16, 0, 0);
+        if (shift.type === 'Night') start = new Date(y, m - 1, d, 0, 0, 0);
+        const end = new Date(start.getTime() + 8 * 3600 * 1000);
+        return { start, end };
+      }
+
+      function formatHMS(ms) {
+        const s = Math.max(0, Math.floor(ms / 1000));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        return `${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m ${String(sec).padStart(2,'0')}s`;
+      }
+
+      function updateShiftCountdown() {
+        const now = new Date();
+        const activeShifts = (state.shifts || []).filter(s => s.type !== 'Off');
+        const labelEl = document.getElementById('countdown-label');
+        const timerEl = document.getElementById('countdown-timer');
+        const subEl = document.getElementById('countdown-sub');
+
+        let current = null;
+        let next = null;
+        let nextStart = null;
+
+        for (const s of activeShifts) {
+          const { start, end } = getShiftRange(s);
+          if (now >= start && now <= end) {
+            current = { s, start, end };
+            break;
+          }
+          if (start > now && (!nextStart || start < nextStart)) {
+            next = s;
+            nextStart = start;
+          }
+        }
+
+        if (current) {
+          labelEl.textContent = 'Time Left Until Shift Ends';
+          timerEl.textContent = formatHMS(current.end - now);
+          subEl.textContent = `On duty: ${current.s.type} • ${current.s.location}`;
+        } else if (next) {
+          labelEl.textContent = 'Next Shift Starts In';
+          timerEl.textContent = formatHMS(nextStart - now);
+          subEl.textContent = `${next.date} • ${next.type} • ${next.location}`;
+        } else {
+          labelEl.textContent = 'Shift Status';
+          timerEl.textContent = 'Off Duty';
+          subEl.textContent = 'No upcoming shifts scheduled';
+        }
+      }
+
+      // ==================== HOME (OVERVIEW) ====================
+      function renderHome() {
+        const hr = new Date().getHours();
+        document.getElementById('hero-greeting').textContent =
+          hr < 12 ? 'Good Morning' : hr < 18 ? 'Good Afternoon' : 'Good Evening';
+
+        const todayShift = state.shifts.find(s => s.date === todayStr);
+        document.getElementById('home-today-shift').textContent = todayShift ? todayShift.type : 'Off Day';
+        document.getElementById('home-today-loc').textContent = todayShift ? todayShift.location : 'Rest & review notes';
+
+        const procDone = state.procedures.reduce((acc, p) => acc + (p.done || 0), 0);
+        const procTarget = state.procedures.reduce((acc, p) => acc + (p.target || 0), 0);
+        document.getElementById('home-proc-count').textContent = `${procDone} / ${procTarget}`;
+        document.getElementById('home-proc-bar').style.width = procTarget ? `${Math.min(100, Math.round(procDone/procTarget*100))}%` : '0%';
+
+        const reviewCount = state.study.filter(s => s.needsReview).length;
+        document.getElementById('home-review-count').textContent = `${reviewCount} Topic${reviewCount === 1 ? '' : 's'}`;
+
+        renderPacking();
+        renderHeatmap();
+        updateShiftCountdown();
+      }
+
+      function renderPacking() {
+        const list = document.getElementById('pack-list');
+        const total = state.packing.length;
+        const done = state.packing.filter(p => p.done).length;
+        document.getElementById('pack-progress-text').textContent = `${done} / ${total} packed`;
+        document.getElementById('pack-progress-bar').style.width = total ? `${Math.round(done/total*100)}%` : '0%';
+
+        list.innerHTML = state.packing.map(item => `
+          <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">
+            <label class="flex cursor-pointer items-center gap-2.5 text-xs font-medium ${item.done ? 'text-slate-400 line-through' : 'text-slate-800'}">
+              <input type="checkbox" data-pack-toggle="${item.id}" ${item.done ? 'checked' : ''} class="h-4 w-4 rounded border-slate-300 accent-slate-900" />
+              <span>${escapeHtml(item.label)}</span>
+            </label>
+            <button data-pack-del="${item.id}" type="button" class="text-[11px] font-bold text-slate-400 hover:text-rose-600">Remove</button>
+          </div>
+        `).join('') || '<div class="col-span-2 text-xs text-slate-400">No items added yet.</div>';
+
+        list.querySelectorAll('[data-pack-toggle]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const it = state.packing.find(x => x.id === cb.dataset.packToggle);
+            if (it) it.done = cb.checked;
+            saveState(true);
+            renderPacking();
+          });
+        });
+        list.querySelectorAll('[data-pack-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.packing = state.packing.filter(x => x.id !== btn.dataset.packDel);
+            saveState();
+            renderPacking();
+          });
+        });
+      }
+
+      document.getElementById('form-pack').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('input-pack-item');
+        const val = input.value.trim();
+        if (!val) return;
+        state.packing.unshift({ id: uid('p'), label: val, done: false });
+        input.value = '';
+        saveState(true);
+        renderPacking();
+      });
+
+      function renderHeatmap() {
+        const container = document.getElementById('activity-heatmap');
+        container.innerHTML = '';
+        const cols = 12;
+        for (let c = cols - 1; c >= 0; c--) {
+          const col = document.createElement('div');
+          col.className = 'flex flex-col gap-1';
+          for (let r = 6; r >= 0; r--) {
+            const d = new Date(todayDate.getTime() - (c * 7 + r) * 86400000);
+            const key = toYMD(d);
+            const count = state.heatmap[key] || 0;
+            const cell = document.createElement('div');
+            cell.title = `${key}: ${count} actions`;
+            const bg = count >= 5 ? 'bg-lime-600' : count >= 3 ? 'bg-lime-400' : count >= 1 ? 'bg-lime-200' : 'bg-slate-100';
+            cell.className = `h-3.5 w-3.5 rounded-sm ${bg}`;
+            col.appendChild(cell);
+          }
+          container.appendChild(col);
+        }
+      }
+
+      // ==================== SHIFTS, PROCEDURES & CASE REPORTS ====================
+      function renderShifts() {
+        const activeShifts = state.shifts.filter(s => s.type !== 'Off');
+        const hours = activeShifts.length * 8;
+        document.getElementById('shift-total-hours').textContent = `${hours} hrs`;
+        document.getElementById('input-shift-rate').value = state.shiftRate;
+        document.getElementById('shift-total-pay').textContent = `${(activeShifts.length * state.shiftRate).toLocaleString()} THB`;
+
+        const grid = document.getElementById('shift-calendar-grid');
+        const titleEl = document.getElementById('cal-title');
+        grid.innerHTML = '';
+
+        const y = calCursor.getFullYear();
+        const m = calCursor.getMonth();
+
+        if (shiftView === 'month') {
+          titleEl.textContent = calCursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+          const firstDay = new Date(y, m, 1).getDay();
+          const daysInMonth = new Date(y, m + 1, 0).getDate();
+          for (let i = 0; i < firstDay; i++) grid.innerHTML += '<div></div>';
+          for (let d = 1; d <= daysInMonth; d++) {
+            const ds = toYMD(new Date(y, m, d));
+            grid.appendChild(buildDayCell(ds, d));
+          }
+        } else {
+          const startOfWeek = new Date(calCursor);
+          startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
+          const endOfWeek = new Date(startOfWeek);
+          endOfWeek.setDate(endOfWeek.getDate() + 6);
+          titleEl.textContent = `${startOfWeek.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${endOfWeek.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+          for (let i = 0; i < 7; i++) {
+            const dObj = new Date(startOfWeek);
+            dObj.setDate(startOfWeek.getDate() + i);
+            grid.appendChild(buildDayCell(toYMD(dObj), dObj.getDate()));
+          }
+        }
+
+        renderProcedures();
+        renderCases();
+      }
+
+      function buildDayCell(dateStr, dayNum) {
+        const shifts = state.shifts.filter(s => s.date === dateStr);
+        const isToday = dateStr === todayStr;
+        const cell = document.createElement('div');
+        cell.className = `min-h-[68px] rounded-xl border p-1.5 text-left transition ${isToday ? 'border-slate-900 bg-lime-50/70' : 'border-slate-100 bg-slate-50/50 hover:border-slate-300'}`;
+        cell.innerHTML = `<div class="text-[11px] font-bold ${isToday ? 'text-slate-900' : 'text-slate-500'}">${dayNum}</div>` +
+          shifts.map(s => {
+            const cls = s.type === 'Morning' ? 'bg-lime-200 text-slate-900'
+              : s.type === 'Afternoon' ? 'bg-sky-200 text-slate-900'
+              : s.type === 'Night' ? 'bg-slate-900 text-lime-300'
+              : 'bg-slate-200 text-slate-600';
+            return `<div class="mt-1 flex items-center justify-between gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${cls}">
+              <span class="truncate">${s.type}</span>
+              <button data-shift-del="${s.id}" type="button" class="opacity-60 hover:opacity-100">×</button>
+            </div>`;
+          }).join('');
+        cell.querySelectorAll('[data-shift-del]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.shifts = state.shifts.filter(x => x.id !== btn.dataset.shiftDel);
+            saveState();
+            renderShifts();
+          });
+        });
+        return cell;
+      }
+
+      document.getElementById('btn-shift-month').addEventListener('click', () => {
+        shiftView = 'month';
+        document.getElementById('btn-shift-month').className = 'rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-lime-400';
+        document.getElementById('btn-shift-week').className = 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600';
+        renderShifts();
+      });
+      document.getElementById('btn-shift-week').addEventListener('click', () => {
+        shiftView = 'week';
+        document.getElementById('btn-shift-week').className = 'rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-lime-400';
+        document.getElementById('btn-shift-month').className = 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600';
+        renderShifts();
+      });
+      document.getElementById('btn-cal-prev').addEventListener('click', () => {
+        shiftView === 'month' ? calCursor.setMonth(calCursor.getMonth() - 1) : calCursor.setDate(calCursor.getDate() - 7);
+        renderShifts();
+      });
+      document.getElementById('btn-cal-next').addEventListener('click', () => {
+        shiftView === 'month' ? calCursor.setMonth(calCursor.getMonth() + 1) : calCursor.setDate(calCursor.getDate() + 7);
+        renderShifts();
+      });
+      document.getElementById('input-shift-rate').addEventListener('change', (e) => {
+        state.shiftRate = Math.max(0, Number(e.target.value) || 0);
+        saveState();
+        renderShifts();
+      });
+      document.getElementById('btn-toggle-shift-form').addEventListener('click', () => {
+        const f = document.getElementById('form-shift');
+        f.classList.toggle('hidden');
+        f.classList.toggle('grid');
+        document.getElementById('input-shift-date').value = todayStr;
+      });
+      document.getElementById('form-shift').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.shifts.push({
+          id: uid('s'),
+          date: document.getElementById('input-shift-date').value,
+          type: document.getElementById('input-shift-type').value,
+          location: document.getElementById('input-shift-loc').value.trim()
+        });
+        e.target.reset();
+        e.target.classList.add('hidden');
+        e.target.classList.remove('grid');
+        saveState(true);
+        renderShifts();
+        showToast('Shift added');
+      });
+
+      // Clinical Procedures Log (Collapsible)
+      document.getElementById('btn-toggle-proc-panel').addEventListener('click', () => {
+        document.getElementById('proc-panel-body').classList.toggle('hidden');
+        document.getElementById('proc-chevron').classList.toggle('rotate-180');
+      });
+      document.getElementById('btn-toggle-proc-form').addEventListener('click', () => {
+        const f = document.getElementById('form-proc');
+        f.classList.toggle('hidden');
+        f.classList.toggle('grid');
+      });
+      document.getElementById('form-proc').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.procedures.unshift({
+          id: uid('pr'),
+          name: document.getElementById('input-proc-name').value.trim(),
+          category: document.getElementById('input-proc-cat').value,
+          done: 0,
+          target: Math.max(1, Number(document.getElementById('input-proc-target').value) || 10)
+        });
+        e.target.reset();
+        e.target.classList.add('hidden');
+        e.target.classList.remove('grid');
+        saveState(true);
+        renderProcedures();
+      });
+
+      function renderProcedures() {
+        const totalDone = state.procedures.reduce((a, p) => a + (p.done || 0), 0);
+        const totalTarget = state.procedures.reduce((a, p) => a + (p.target || 0), 0);
+        document.getElementById('proc-summary-text').textContent = `${totalDone} / ${totalTarget} completed`;
+        document.getElementById('proc-summary-bar').style.width = totalTarget ? `${Math.min(100, Math.round(totalDone/totalTarget*100))}%` : '0%';
+
+        const cats = ['All', 'Airway', 'IV/Access', 'Trauma', 'Cardiac', 'Other'];
+        const filterBox = document.getElementById('proc-cat-filters');
+        filterBox.innerHTML = cats.map(c => `
+          <button data-pcat="${c}" type="button" class="rounded-lg px-2.5 py-1 text-[11px] font-bold ${procCatFilter === c ? 'bg-slate-900 text-lime-400' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${c}</button>
+        `).join('');
+        filterBox.querySelectorAll('[data-pcat]').forEach(btn => {
+          btn.addEventListener('click', () => { procCatFilter = btn.dataset.pcat; renderProcedures(); });
+        });
+
+        const items = procCatFilter === 'All' ? state.procedures : state.procedures.filter(p => p.category === procCatFilter);
+        const list = document.getElementById('proc-list');
+        list.innerHTML = items.map(p => {
+          const pct = p.target ? Math.min(100, Math.round((p.done / p.target) * 100)) : 0;
+          return `
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs font-extrabold text-slate-900">${escapeHtml(p.name)}</span>
+                  <span class="ml-2 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">${p.category}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="mr-1 text-xs font-bold text-slate-700">${p.done} / ${p.target}</span>
+                  <button data-pdec="${p.id}" type="button" class="h-7 w-7 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100">-</button>
+                  <button data-pinc="${p.id}" type="button" class="h-7 rounded-lg bg-slate-900 px-2.5 text-xs font-bold text-lime-400 hover:bg-slate-800">+1</button>
+                  <button data-pdel="${p.id}" type="button" class="ml-1 text-[11px] font-bold text-slate-400 hover:text-rose-600">×</button>
+                </div>
+              </div>
+              <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                <div class="h-full rounded-full bg-lime-500 transition-all" style="width:${pct}%"></div>
+              </div>
+            </div>`;
+        }).join('') || '<div class="text-xs text-slate-400">No procedures in this category.</div>';
+
+        list.querySelectorAll('[data-pinc]').forEach(btn => btn.addEventListener('click', () => {
+          const p = state.procedures.find(x => x.id === btn.dataset.pinc);
+          if (p) p.done += 1;
+          saveState(true); renderProcedures();
+        }));
+        list.querySelectorAll('[data-pdec]').forEach(btn => btn.addEventListener('click', () => {
+          const p = state.procedures.find(x => x.id === btn.dataset.pdec);
+          if (p && p.done > 0) p.done -= 1;
+          saveState(); renderProcedures();
+        }));
+        list.querySelectorAll('[data-pdel]').forEach(btn => btn.addEventListener('click', () => {
+          state.procedures = state.procedures.filter(x => x.id !== btn.dataset.pdel);
+          saveState(); renderProcedures();
+        }));
+      }
+
+      // Case Reports & Attachments (Collapsible)
+      document.getElementById('btn-toggle-case-panel').addEventListener('click', () => {
+        document.getElementById('case-panel-body').classList.toggle('hidden');
+        document.getElementById('case-chevron').classList.toggle('rotate-180');
+      });
+
+      document.getElementById('form-case').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fileInput = document.getElementById('input-case-file');
+        const file = fileInput.files[0];
+        const saveCase = (fileName = '', fileData = '') => {
+          state.cases.unshift({
+            id: uid('c'),
+            title: document.getElementById('input-case-title').value.trim(),
+            category: document.getElementById('input-case-cat').value,
+            date: document.getElementById('input-case-date').value || todayStr,
+            link: document.getElementById('input-case-link').value.trim(),
+            fileName,
+            fileData
+          });
+          e.target.reset();
+          saveState(true);
+          renderCases();
+          showToast('Case report saved');
+        };
+
+        if (file) {
+          if (file.size > 2 * 1024 * 1024) {
+            showToast('File too large (max 2MB)');
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => saveCase(file.name, reader.result);
+          reader.readAsDataURL(file);
+        } else {
+          saveCase();
+        }
+      });
+
+      function renderCases() {
+        const list = document.getElementById('case-list');
+        const summary = document.getElementById('case-summary-text');
+        if (!list || !summary) return;
+        const cases = Array.isArray(state.cases) ? state.cases : [];
+        summary.textContent = `${cases.length} report${cases.length === 1 ? '' : 's'} attached`;
+        list.innerHTML = cases.map(c => `
+          <div class="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-extrabold text-slate-900">${escapeHtml(c.title)}</span>
+                <span class="rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-800">${escapeHtml(c.category)}</span>
+              </div>
+              <div class="mt-0.5 text-[11px] text-slate-500">${escapeHtml(c.date || todayStr)}${c.fileName ? ' • ' + escapeHtml(c.fileName) : ''}</div>
+            </div>
+            <div class="flex shrink-0 items-center gap-2">
+              ${c.fileData ? `<a href="${c.fileData}" download="${escapeHtml(c.fileName || 'case-report')}" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100">Download</a>` : ''}
+              ${c.link ? `<a href="${escapeHtml(c.link)}" target="_blank" rel="noopener" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-sky-700 hover:bg-sky-50">Open Link</a>` : ''}
+              <button data-cdel="${c.id}" type="button" class="text-[11px] font-bold text-slate-400 hover:text-rose-600">×</button>
+            </div>
+          </div>
+        `).join('') || '<div class="text-xs text-slate-400">No case reports attached yet.</div>';
+
+        list.querySelectorAll('[data-cdel]').forEach(btn => btn.addEventListener('click', () => {
+          state.cases = state.cases.filter(x => x.id !== btn.dataset.cdel);
+          saveState();
+          renderCases();
+        }));
+      }
+
+      // Study controls
+      document.getElementById('btn-toggle-study-form').addEventListener('click', () => {
+        const f = document.getElementById('form-study');
+        f.classList.toggle('hidden');
+        f.classList.toggle('grid');
+      });
+      document.getElementById('btn-filter-review').addEventListener('click', (e) => {
+        studyReviewOnly = !studyReviewOnly;
+        e.currentTarget.classList.toggle('bg-amber-200', studyReviewOnly);
+        e.currentTarget.classList.toggle('bg-amber-50', !studyReviewOnly);
+        renderStudy();
+      });
+      document.getElementById('input-study-search').addEventListener('input', (e) => {
+        studySearchQuery = e.target.value.trim().toLowerCase();
+        renderStudy();
+      });
+
+      function getRelatedStudyEntries(entry) {
+        const stopWords = new Set(['with','from','that','this','have','your','into','when','then','also','note','notes','guideline','updated','clinical','personal','summary']);
+        const tokenize = (s) => `${s.topic} ${s.guideline || ''} ${s.notes || ''}`
+          .toLowerCase()
+          .split(/[^a-z0-9\u0E00-\u0E7F]+/)
+          .filter(w => w.length >= 3 && !stopWords.has(w));
+        const baseTokens = new Set(tokenize(entry));
+        return state.study
+          .filter(other => other.id !== entry.id)
+          .map(other => {
+            const shared = [...new Set(tokenize(other).filter(t => baseTokens.has(t)))];
+            return { entry: other, shared };
+          })
+          .filter(x => x.shared.length > 0)
+          .sort((a, b) => b.shared.length - a.shared.length)
+          .slice(0, 3);
+      }
+
+      function renderStudySummary(latestEntry = null) {
+        const sumEl = document.getElementById('study-summary-text');
+        const linksEl = document.getElementById('study-summary-links');
+        if (!sumEl || !linksEl) return;
+
+        const total = state.study.length;
+        const reviewCount = state.study.filter(s => s.needsReview).length;
+        const updatedToday = state.study.filter(s => s.updated === todayStr).length;
+        const target = latestEntry || state.study[0];
+        const related = target ? getRelatedStudyEntries(target) : [];
+
+        sumEl.textContent = `Summary: ${total} entries • ${updatedToday} updated today • ${reviewCount} flagged for review`;
+        linksEl.textContent = target && related.length
+          ? `Linked to "${target.topic}": ${related.map(r => r.entry.topic).join(', ')}`
+          : (target ? `Latest: ${target.topic}` : 'Add your first note to build links');
+      }
+
+      document.getElementById('form-study').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newEntry = {
+          id: uid('st'),
+          topic: document.getElementById('input-study-topic').value.trim(),
+          guideline: document.getElementById('input-study-guideline').value.trim() || 'Personal Note',
+          notes: document.getElementById('input-study-notes').value.trim(),
+          link: document.getElementById('input-study-link').value.trim(),
+          needsReview: false,
+          updated: todayStr
+        };
+        state.study.unshift(newEntry);
+        selectedStudyId = newEntry.id;
+        const related = getRelatedStudyEntries(newEntry);
+        e.target.reset();
+        e.target.classList.add('hidden');
+        e.target.classList.remove('grid');
+        saveState(true);
+        renderStudy();
+        showToast(related.length
+          ? `Saved "${newEntry.topic}" • Linked to ${related.length} topic${related.length > 1 ? 's' : ''}`
+          : `Saved "${newEntry.topic}"`);
+      });
+
+      function renderStudy() {
+        const baseItems = studyReviewOnly ? state.study.filter(s => s.needsReview) : state.study;
+        const items = studySearchQuery
+          ? baseItems.filter(s =>
+              s.topic.toLowerCase().includes(studySearchQuery) ||
+              (s.guideline || '').toLowerCase().includes(studySearchQuery) ||
+              (s.notes || '').toLowerCase().includes(studySearchQuery)
+            )
+          : baseItems;
+
+        renderStudySummary();
+        renderStudyMap(items);
+
+        const list = document.getElementById('study-list');
+        list.innerHTML = items.map(s => {
+          const related = getRelatedStudyEntries(s);
+          return `
+          <div class="glass-card flex flex-col justify-between rounded-2xl p-5 ${s.needsReview ? 'border-amber-300 bg-amber-50/40' : ''}">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(s.topic)}</h3>
+                <span class="shrink-0 rounded-lg bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">${escapeHtml(s.guideline)}</span>
+              </div>
+              <p class="mt-2 whitespace-pre-line text-xs leading-relaxed text-slate-600">${escapeHtml(s.notes)}</p>
+              ${related.length ? `
+                <div class="mt-3 flex flex-wrap items-center gap-1.5">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Related:</span>
+                  ${related.map(r => `<button data-stjump="${r.entry.id}" type="button" class="rounded-md bg-lime-100 px-2 py-0.5 text-[10px] font-bold text-lime-900 hover:bg-lime-200">${escapeHtml(r.entry.topic)}</button>`).join('')}
+                </div>` : ''}
+            </div>
+            <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+              <span class="text-[10px] font-medium text-slate-400">Updated ${s.updated}</span>
+              <div class="flex items-center gap-2">
+                ${s.link ? `<a href="${escapeHtml(s.link)}" target="_blank" rel="noopener" class="text-[11px] font-bold text-sky-600 hover:underline">Link</a>` : ''}
+                <button data-strev="${s.id}" type="button" class="rounded-lg px-2 py-1 text-[10px] font-bold ${s.needsReview ? 'bg-amber-200 text-amber-900' : 'bg-slate-100 text-slate-600'}">${s.needsReview ? 'Reviewed' : 'Flag Review'}</button>
+                <button data-stdel="${s.id}" type="button" class="text-[11px] font-bold text-slate-400 hover:text-rose-600">×</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('') || '<div class="col-span-2 text-xs text-slate-400">No entries found.</div>';
+
+        list.querySelectorAll('[data-stjump]').forEach(btn => btn.addEventListener('click', () => {
+          selectedStudyId = btn.dataset.stjump;
+          renderStudyMap(items);
+          document.getElementById('study-map-svg')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }));
+        list.querySelectorAll('[data-strev]').forEach(btn => btn.addEventListener('click', () => {
+          const it = state.study.find(x => x.id === btn.dataset.strev);
+          if (it) it.needsReview = !it.needsReview;
+          saveState(); renderStudy();
+        }));
+        list.querySelectorAll('[data-stdel]').forEach(btn => btn.addEventListener('click', () => {
+          state.study = state.study.filter(x => x.id !== btn.dataset.stdel);
+          saveState(); renderStudy();
+        }));
+      }
+
+      function renderStudyMap(items) {
+        const svg = document.getElementById('study-map-svg');
+        const detail = document.getElementById('study-map-detail');
+        if (!svg || !detail) return;
+
+        const cx = 320, cy = 150;
+        const centerLabel = studySearchQuery ? `Search: ${studySearchQuery}` : 'Knowledge Hub';
+        const nodes = items.slice(0, 8);
+        const radiusX = nodes.length <= 3 ? 175 : 215;
+        const radiusY = 98;
+
+        let edgesHtml = '';
+        let nodesHtml = '';
+
+        nodes.forEach((n, idx) => {
+          const angle = (Math.PI * 2 * idx) / Math.max(nodes.length, 1) - Math.PI / 2;
+          const x = Math.round(cx + radiusX * Math.cos(angle));
+          const y = Math.round(cy + radiusY * Math.sin(angle));
+          const isSelected = selectedStudyId === n.id;
+          const shortTitle = n.topic.length > 20 ? n.topic.slice(0, 18) + '…' : n.topic;
+          const shortGuide = (n.guideline || 'Note').length > 18 ? (n.guideline || 'Note').slice(0, 16) + '…' : (n.guideline || 'Note');
+
+          edgesHtml += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${isSelected ? '#65A30D' : '#CBD5E1'}" stroke-width="${isSelected ? 2.5 : 1.5}" stroke-dasharray="${studySearchQuery ? '0' : '4 3'}" />`;
+
+          nodesHtml += `
+            <g data-map-node="${n.id}" class="cursor-pointer">
+              <rect x="${x - 74}" y="${y - 24}" width="148" height="48" rx="14"
+                fill="${isSelected ? '#0F172A' : (n.needsReview ? '#FFFBEB' : '#FFFFFF')}"
+                stroke="${isSelected ? '#A3E635' : (n.needsReview ? '#F59E0B' : '#CBD5E1')}"
+                stroke-width="${isSelected ? 2.5 : 1.5}" />
+              <text x="${x}" y="${y - 4}" text-anchor="middle" font-size="11" font-weight="800" fill="${isSelected ? '#FFFFFF' : '#0F172A'}">${escapeHtml(shortTitle)}</text>
+              <text x="${x}" y="${y + 12}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${isSelected ? '#A3E635' : '#64748B'}">${escapeHtml(shortGuide)}</text>
+            </g>`;
+        });
+
+        const centerHtml = `
+          <g>
+            <rect x="${cx - 72}" y="${cy - 22}" width="144" height="44" rx="22" fill="#0F172A" />
+            <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#A3E635">${escapeHtml(centerLabel.length > 20 ? centerLabel.slice(0, 18) + '…' : centerLabel)}</text>
+          </g>`;
+
+        svg.innerHTML = nodes.length
+          ? edgesHtml + centerHtml + nodesHtml
+          : centerHtml + `<text x="${cx}" y="${cy + 48}" text-anchor="middle" font-size="11" fill="#64748B">No matching diseases or notes found.</text>`;
+
+        svg.querySelectorAll('[data-map-node]').forEach(g => {
+          g.addEventListener('click', () => {
+            selectedStudyId = g.dataset.mapNode;
+            renderStudyMap(items);
+          });
+        });
+
+        const active = items.find(i => i.id === selectedStudyId) || items[0];
+        if (active) {
+          const related = getRelatedStudyEntries(active);
+          detail.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Linked Guideline</span>
+                ${active.needsReview ? '<span class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">Review</span>' : ''}
+              </div>
+              <h3 class="mt-1 text-sm font-extrabold text-slate-900">${escapeHtml(active.topic)}</h3>
+              <div class="mt-1 inline-block rounded-lg bg-lime-100 px-2 py-0.5 text-[10px] font-bold text-lime-800">${escapeHtml(active.guideline || 'Personal Note')}</div>
+              <p class="mt-2.5 whitespace-pre-line text-xs leading-relaxed text-slate-600">${escapeHtml(active.notes)}</p>
+              ${related.length ? `
+                <div class="mt-3 border-t border-slate-100 pt-2.5">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Auto-Linked Topics</div>
+                  <div class="mt-1.5 flex flex-wrap gap-1.5">
+                    ${related.map(r => `<button data-detail-jump="${r.entry.id}" type="button" class="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-800 hover:bg-slate-900 hover:text-lime-400">${escapeHtml(r.entry.topic)}</button>`).join('')}
+                  </div>
+                </div>` : ''}
+            </div>
+            <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[10px]">
+              <span class="text-slate-400">Updated ${active.updated}</span>
+              ${active.link ? `<a href="${escapeHtml(active.link)}" target="_blank" rel="noopener" class="font-bold text-sky-600 hover:underline">Open Reference</a>` : ''}
+            </div>`;
+          detail.querySelectorAll('[data-detail-jump]').forEach(btn => btn.addEventListener('click', () => {
+            selectedStudyId = btn.dataset.detailJump;
+            renderStudyMap(items);
+          }));
+        } else {
+          detail.innerHTML = `
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Selected Node</div>
+              <div class="mt-2 text-xs text-slate-500">No entries match your search. Try another keyword or add a new entry.</div>
+            </div>`;
+        }
+      }
+
+      // ==================== RESEARCH (KANBAN) ====================
+      document.getElementById('btn-toggle-res-form').addEventListener('click', () => {
+        const f = document.getElementById('form-res');
+        f.classList.toggle('hidden');
+        f.classList.toggle('grid');
+      });
+      document.getElementById('form-res').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.research.unshift({
+          id: uid('r'),
+          title: document.getElementById('input-res-title').value.trim(),
+          status: document.getElementById('input-res-status').value
+        });
+        e.target.reset();
+        e.target.classList.add('hidden');
+        e.target.classList.remove('grid');
+        saveState(true);
+        renderResearch();
+      });
+
+      function renderResearch() {
+        const cols = ['To Do', 'In Progress', 'Review', 'Done'];
+        const board = document.getElementById('research-board');
+        board.innerHTML = cols.map(col => {
+          const tasks = state.research.filter(r => r.status === col);
+          return `
+            <div class="glass-card rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">${col}</span>
+                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">${tasks.length}</span>
+              </div>
+              <div class="space-y-2">
+                ${tasks.map(t => `
+                  <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <div class="text-xs font-bold text-slate-800">${escapeHtml(t.title)}</div>
+                    <div class="mt-2 flex items-center justify-between">
+                      <select data-rmove="${t.id}" class="rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 border border-slate-200">
+                        ${cols.map(c => `<option value="${c}" ${c===t.status?'selected':''}>${c}</option>`).join('')}
+                      </select>
+                      <button data-rdel="${t.id}" type="button" class="text-[11px] font-bold text-slate-400 hover:text-rose-600">×</button>
+                    </div>
+                  </div>
+                `).join('') || '<div class="text-[11px] text-slate-400">Empty</div>'}
+              </div>
+            </div>`;
+        }).join('');
+
+        board.querySelectorAll('[data-rmove]').forEach(sel => sel.addEventListener('change', () => {
+          const t = state.research.find(x => x.id === sel.dataset.rmove);
+          if (t) t.status = sel.value;
+          saveState(true); renderResearch();
+        }));
+        board.querySelectorAll('[data-rdel]').forEach(btn => btn.addEventListener('click', () => {
+          state.research = state.research.filter(x => x.id !== btn.dataset.rdel);
+          saveState(); renderResearch();
+        }));
+
+        renderResearchFiles();
+      }
+
+      // Research File & Version Vault
+      document.getElementById('btn-toggle-rfile-form').addEventListener('click', () => {
+        const f = document.getElementById('form-rfile');
+        f.classList.toggle('hidden');
+        f.classList.toggle('grid');
+        document.getElementById('input-rfile-date').value = todayStr;
+      });
+      document.getElementById('input-rfile-search').addEventListener('input', (e) => {
+        rfileSearch = e.target.value.trim().toLowerCase();
+        renderResearchFiles();
+      });
+      document.getElementById('form-rfile').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.researchFiles.unshift({
+          id: uid('rf'),
+          name: document.getElementById('input-rfile-name').value.trim(),
+          version: document.getElementById('input-rfile-ver').value.trim() || 'v1.0',
+          category: document.getElementById('input-rfile-cat').value,
+          status: document.getElementById('input-rfile-status').value,
+          date: document.getElementById('input-rfile-date').value || todayStr,
+          link: document.getElementById('input-rfile-link').value.trim(),
+          note: document.getElementById('input-rfile-note').value.trim(),
+          isLatest: false
+        });
+        e.target.reset();
+        e.target.classList.add('hidden');
+        e.target.classList.remove('grid');
+        saveState(true);
+        renderResearchFiles();
+        showToast('Research file saved');
+      });
+
+      function renderResearchFiles() {
+        const cats = ['All', 'Proposal', 'Data', 'Manuscript', 'Slide', 'Ref'];
+        const filterBox = document.getElementById('rfile-cat-filters');
+        filterBox.innerHTML = cats.map(c => `
+          <button data-rfcat="${c}" type="button" class="rounded-lg px-2.5 py-1 text-[11px] font-bold ${rfileCatFilter === c ? 'bg-slate-900 text-lime-400' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${c}</button>
+        `).join('');
+        filterBox.querySelectorAll('[data-rfcat]').forEach(btn => {
+          btn.addEventListener('click', () => { rfileCatFilter = btn.dataset.rfcat; renderResearchFiles(); });
+        });
+
+        const items = (state.researchFiles || [])
+          .filter(f => (rfileCatFilter === 'All' || f.category === rfileCatFilter))
+          .filter(f => !rfileSearch || f.name.toLowerCase().includes(rfileSearch) || (f.note || '').toLowerCase().includes(rfileSearch))
+          .sort((a, b) => (b.isLatest ? 1 : 0) - (a.isLatest ? 1 : 0) || (b.date || '').localeCompare(a.date || ''));
+
+        const list = document.getElementById('rfile-list');
+        const statusCls = (st) => st === 'Final' ? 'bg-lime-200 text-lime-900'
+          : st === 'Submitted' ? 'bg-sky-200 text-sky-900'
+          : st === 'Archive' ? 'bg-slate-200 text-slate-500'
+          : 'bg-amber-100 text-amber-800';
+
+        list.innerHTML = items.map(f => `
+          <div class="flex flex-col gap-2 rounded-2xl border p-3.5 transition sm:flex-row sm:items-center sm:justify-between ${f.isLatest ? 'border-lime-500 bg-lime-50/50' : 'border-slate-200 bg-slate-50/70'}">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="truncate text-xs font-extrabold text-slate-900">${escapeHtml(f.name)}</span>
+                <span class="rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold text-lime-300">${escapeHtml(f.version)}</span>
+                <span class="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">${f.category}</span>
+                <span class="rounded px-1.5 py-0.5 text-[10px] font-bold ${statusCls(f.status)}">${f.status}</span>
+                ${f.isLatest ? '<span class="rounded bg-lime-500 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-900">LATEST</span>' : ''}
+              </div>
+              <div class="mt-1 text-[11px] text-slate-500">Updated ${f.date}${f.note ? ' • ' + escapeHtml(f.note) : ''}</div>
+            </div>
+            <div class="flex shrink-0 items-center gap-1.5">
+              ${f.link ? `<a href="${escapeHtml(f.link)}" target="_blank" rel="noopener" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100">Open</a>` : ''}
+              <button data-rflatest="${f.id}" type="button" class="rounded-lg px-2.5 py-1 text-[11px] font-bold ${f.isLatest ? 'bg-lime-200 text-lime-900' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-900 hover:text-lime-400'}">${f.isLatest ? 'Unpin' : 'Set Latest'}</button>
+              <button data-rfdel="${f.id}" type="button" class="ml-1 text-xs font-bold text-slate-400 hover:text-rose-600">×</button>
+            </div>
+          </div>
+        `).join('') || '<div class="text-xs text-slate-400">No files match your filter.</div>';
+
+        list.querySelectorAll('[data-rflatest]').forEach(btn => btn.addEventListener('click', () => {
+          const it = state.researchFiles.find(x => x.id === btn.dataset.rflatest);
+          if (it) it.isLatest = !it.isLatest;
+          saveState(true); renderResearchFiles();
+        }));
+        list.querySelectorAll('[data-rfdel]').forEach(btn => btn.addEventListener('click', () => {
+          state.researchFiles = state.researchFiles.filter(x => x.id !== btn.dataset.rfdel);
+          saveState(); renderResearchFiles();
+        }));
+      }
+
+      // ==================== FINANCE (VISUAL CHARTS) ====================
+      document.getElementById('input-budget').addEventListener('change', (e) => {
+        state.budget = Math.max(0, Number(e.target.value) || 0);
+        saveState(); renderFinance();
+      });
+      document.getElementById('form-fin').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.finance.unshift({
+          id: uid('f'),
+          amount: Math.max(1, Number(document.getElementById('input-fin-amount').value) || 0),
+          type: document.getElementById('input-fin-type').value,
+          category: document.getElementById('input-fin-cat').value,
+          note: document.getElementById('input-fin-note').value.trim(),
+          date: todayStr
+        });
+        e.target.reset();
+        saveState(true);
+        renderFinance();
+      });
+
+      function renderFinance() {
+        document.getElementById('input-budget').value = state.budget;
+        const expenses = state.finance.filter(f => f.type === 'expense');
+        const incomes = state.finance.filter(f => f.type === 'income');
+        const totalExp = expenses.reduce((a, b) => a + b.amount, 0);
+        const totalInc = incomes.reduce((a, b) => a + b.amount, 0);
+
+        document.getElementById('fin-budget-text').textContent = `${totalExp.toLocaleString()} / ${state.budget.toLocaleString()} THB`;
+        const pct = state.budget ? Math.min(100, Math.round((totalExp / state.budget) * 100)) : 0;
+        const bar = document.getElementById('fin-budget-bar');
+        bar.style.width = `${pct}%`;
+        bar.className = `h-full rounded-full transition-all ${pct >= 100 ? 'bg-rose-500' : pct >= 75 ? 'bg-amber-400' : 'bg-lime-500'}`;
+
+        // Category Donut Chart
+        const catMap = {};
+        expenses.forEach(e => { catMap[e.category] = (catMap[e.category] || 0) + e.amount; });
+        const catCtx = document.getElementById('chart-cat').getContext('2d');
+        if (chartCat) chartCat.destroy();
+        chartCat = new Chart(catCtx, {
+          type: 'doughnut',
+          data: {
+            labels: Object.keys(catMap).length ? Object.keys(catMap) : ['No Data'],
+            datasets: [{
+              data: Object.values(catMap).length ? Object.values(catMap) : [1],
+              backgroundColor: ['#0F172A', '#84CC16', '#38BDF8', '#F59E0B', '#94A3B8'],
+              borderWidth: 2,
+              borderColor: '#FFFFFF'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: { legend: { position: 'bottom', labels: { color: '#475569', font: { size: 11 } } } }
+          }
+        });
+
+        // Income vs Expense Bar Chart
+        const barCtx = document.getElementById('chart-bar').getContext('2d');
+        if (chartBar) chartBar.destroy();
+        chartBar = new Chart(barCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Income', 'Expense'],
+            datasets: [{
+              data: [totalInc, totalExp],
+              backgroundColor: ['#84CC16', '#0F172A'],
+              borderRadius: 10
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { ticks: { color: '#64748B', font: { size: 11 } }, grid: { color: '#F1F5F9' } },
+              x: { ticks: { color: '#334155', font: { size: 12, weight: 'bold' } }, grid: { display: false } }
+            }
+          }
+        });
+
+        // Recent Entries
+        const list = document.getElementById('fin-list');
+        list.innerHTML = state.finance.slice(0, 10).map(f => `
+          <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-xs">
+            <div>
+              <span class="font-bold text-slate-900">${f.category}</span>
+              <span class="ml-1.5 text-slate-500">${escapeHtml(f.note || f.date)}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-extrabold ${f.type==='income' ? 'text-lime-700' : 'text-slate-900'}">${f.type==='income'?'+':'-'}${f.amount.toLocaleString()}</span>
+              <button data-fdel="${f.id}" type="button" class="text-slate-400 hover:text-rose-600 font-bold">×</button>
+            </div>
+          </div>
+        `).join('') || '<div class="text-xs text-slate-400">No entries yet.</div>';
+        list.querySelectorAll('[data-fdel]').forEach(btn => btn.addEventListener('click', () => {
+          state.finance = state.finance.filter(x => x.id !== btn.dataset.fdel);
+          saveState(); renderFinance();
+        }));
+      }
+
+      // ==================== PROFILE & PORTFOLIO ====================
+      document.getElementById('btn-toggle-ach-form').addEventListener('click', () => {
+        const f = document.getElementById('form-ach');
+        f.classList.toggle('hidden');
+        f.classList.toggle('grid');
+      });
+
+      document.getElementById('form-ach').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.achievements.unshift({
+          id: uid('a'),
+          title: document.getElementById('input-ach-title').value.trim(),
+          category: document.getElementById('input-ach-cat').value,
+          date: document.getElementById('input-ach-date').value || todayStr,
+          time: document.getElementById('input-ach-time').value || '',
+          notified: false
+        });
+        e.target.reset();
+        e.target.classList.add('hidden');
+        e.target.classList.remove('grid');
+        saveState(true);
+        renderProfile();
+        showToast('Activity saved with reminder');
+      });
+
+      function renderProfile() {
+        document.getElementById('prof-hours').textContent = state.shifts.filter(s => s.type !== 'Off').length * 8;
+        document.getElementById('prof-procs').textContent = state.procedures.reduce((a, p) => a + (p.done || 0), 0);
+        document.getElementById('prof-study').textContent = state.study.length;
+        document.getElementById('prof-research').textContent = state.research.length;
+
+        const tl = document.getElementById('ach-timeline');
+        tl.innerHTML = state.achievements.map(a => {
+          const dot = a.category === 'Clinical' ? 'bg-lime-500' : a.category === 'Research' ? 'bg-sky-500' : a.category === 'Award' ? 'bg-amber-500' : 'bg-slate-900';
+          return `
+            <div class="flex items-start gap-3">
+              <div class="mt-3.5 flex flex-col items-center">
+                <span class="h-3 w-3 shrink-0 rounded-full ring-4 ring-slate-100 ${dot}"></span>
+              </div>
+              <div class="flex flex-1 items-start justify-between gap-2 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+                <div>
+                  <div class="text-xs font-extrabold text-slate-900">${escapeHtml(a.title)}</div>
+                  <div class="mt-0.5 text-[11px] font-medium text-slate-500">${a.category} • ${a.date}${a.time ? ' • ' + a.time : ''}</div>
+                </div>
+                <button data-adel="${a.id}" type="button" class="text-[11px] font-bold text-slate-400 hover:text-rose-600">×</button>
+              </div>
+            </div>`;
+        }).join('') || '<div class="text-xs text-slate-400">No activities recorded yet.</div>';
+
+        tl.querySelectorAll('[data-adel]').forEach(btn => btn.addEventListener('click', () => {
+          state.achievements = state.achievements.filter(x => x.id !== btn.dataset.adel);
+          saveState(); renderProfile();
+        }));
+
+        renderCertifications();
+      }
+
+      // Certifications & Renewals
+      document.getElementById('btn-toggle-cert-form').addEventListener('click', () => {
+        const f = document.getElementById('form-cert');
+        f.classList.toggle('hidden');
+        f.classList.toggle('grid');
+      });
+
+      document.getElementById('form-cert').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.certifications.unshift({
+          id: uid('cert'),
+          name: document.getElementById('input-cert-name').value.trim(),
+          issuer: document.getElementById('input-cert-issuer').value.trim() || 'Issuer',
+          expiry: document.getElementById('input-cert-expiry').value
+        });
+        e.target.reset();
+        e.target.classList.add('hidden');
+        e.target.classList.remove('grid');
+        saveState(true);
+        renderCertifications();
+        showToast('Certification added');
+      });
+
+      function renderCertifications() {
+        const list = document.getElementById('cert-list');
+        if (!list) return;
+        const certs = (Array.isArray(state.certifications) ? state.certifications : [])
+          .slice()
+          .sort((a, b) => (a.expiry || '').localeCompare(b.expiry || ''));
+
+        list.innerHTML = certs.map(c => {
+          const daysLeft = Math.ceil((new Date(c.expiry + 'T00:00:00') - new Date(todayStr + 'T00:00:00')) / 86400000);
+          let badge = '<span class="rounded-lg bg-lime-100 px-2 py-0.5 text-[10px] font-bold text-lime-800">Valid</span>';
+          let cardCls = 'border-slate-200 bg-slate-50/70';
+          let subText = `${daysLeft} days left`;
+
+          if (daysLeft < 0) {
+            badge = '<span class="rounded-lg bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">Expired</span>';
+            cardCls = 'border-rose-300 bg-rose-50/60';
+            subText = `Expired ${Math.abs(daysLeft)} days ago`;
+          } else if (daysLeft <= 60) {
+            badge = '<span class="rounded-lg bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">Renew Soon</span>';
+            cardCls = 'border-amber-300 bg-amber-50/60';
+            subText = `Due in ${daysLeft} days`;
+          }
+
+          return `
+            <div class="flex flex-col justify-between rounded-2xl border p-4 ${cardCls}">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-sm font-extrabold text-slate-900">${escapeHtml(c.name)}</div>
+                  <div class="text-[11px] font-medium text-slate-500">${escapeHtml(c.issuer || '')}</div>
+                </div>
+                ${badge}
+              </div>
+              <div class="mt-3 flex items-center justify-between border-t border-slate-200/70 pt-2.5 text-[11px]">
+                <span class="font-semibold text-slate-700">Exp: ${escapeHtml(c.expiry)} • ${subText}</span>
+                <button data-certdel="${c.id}" type="button" class="font-bold text-slate-400 hover:text-rose-600">×</button>
+              </div>
+            </div>`;
+        }).join('') || '<div class="col-span-2 text-xs text-slate-400">No certifications added yet.</div>';
+
+        list.querySelectorAll('[data-certdel]').forEach(btn => btn.addEventListener('click', () => {
+          state.certifications = state.certifications.filter(x => x.id !== btn.dataset.certdel);
+          saveState();
+          renderCertifications();
+        }));
+      }
+
+      // Export / Import JSON
+      document.getElementById('btn-export-json')?.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `lifeos-backup-${todayStr}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup exported');
+      });
+      document.getElementById('input-import-json')?.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            state = { ...structuredClone(defaultState), ...parsed };
+            saveState();
+            switchTab(currentTab);
+            showToast('Backup imported');
+          } catch {
+            showToast('Invalid JSON file');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Quick Scratchpad Modal
+      const modalPad = document.getElementById('modal-pad');
+      const inputScratchpad = document.getElementById('input-scratchpad');
+      inputScratchpad.value = state.scratchpad || '';
+      document.getElementById('btn-open-pad').addEventListener('click', () => {
+        modalPad.classList.remove('hidden');
+        modalPad.classList.add('flex');
+      });
+      document.getElementById('btn-close-pad').addEventListener('click', () => {
+        modalPad.classList.add('hidden');
+        modalPad.classList.remove('flex');
+      });
+      modalPad.addEventListener('click', (e) => {
+        if (e.target === modalPad) { modalPad.classList.add('hidden'); modalPad.classList.remove('flex'); }
+      });
+      inputScratchpad.addEventListener('input', () => {
+        state.scratchpad = inputScratchpad.value;
+        saveState();
+      });
+
+      // Focus Timer Modal (Dynamic Island)
+      const modalTimer = document.getElementById('modal-timer');
+      const islandTimerPill = document.getElementById('island-timer-pill');
+      const islandTimerDisplay = document.getElementById('island-timer-display');
+      document.getElementById('btn-toggle-timer-modal').addEventListener('click', () => {
+        modalTimer.classList.remove('hidden');
+        modalTimer.classList.add('flex');
+      });
+      document.getElementById('btn-close-timer').addEventListener('click', () => {
+        modalTimer.classList.add('hidden');
+        modalTimer.classList.remove('flex');
+      });
+      modalTimer.addEventListener('click', (e) => {
+        if (e.target === modalTimer) { modalTimer.classList.add('hidden'); modalTimer.classList.remove('flex'); }
+      });
+      document.querySelectorAll('.btn-start-timer').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mins = Number(btn.dataset.mins) || 25;
+          focusSecondsLeft = mins * 60;
+          clearInterval(focusTimerInterval);
+          islandTimerPill.classList.remove('hidden');
+          islandTimerPill.classList.add('flex');
+          modalTimer.classList.add('hidden');
+          modalTimer.classList.remove('flex');
+          const tick = () => {
+            const m = Math.floor(focusSecondsLeft / 60);
+            const s = focusSecondsLeft % 60;
+            islandTimerDisplay.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+            if (focusSecondsLeft <= 0) {
+              clearInterval(focusTimerInterval);
+              islandTimerPill.classList.add('hidden');
+              islandTimerPill.classList.remove('flex');
+              sendNotification('Focus Timer Done', `${mins}-minute session completed!`);
+            }
+            focusSecondsLeft--;
+          };
+          tick();
+          focusTimerInterval = setInterval(tick, 1000);
+        });
+      });
+      document.getElementById('btn-island-timer-stop').addEventListener('click', () => {
+        clearInterval(focusTimerInterval);
+        islandTimerPill.classList.add('hidden');
+        islandTimerPill.classList.remove('flex');
+      });
+
+      // Command Palette
+      const modalCmd = document.getElementById('modal-cmd');
+      const inputCmd = document.getElementById('input-cmd');
+      const cmdResults = document.getElementById('cmd-results');
+
+      function openCmd() {
+        modalCmd.classList.remove('hidden');
+        modalCmd.classList.add('flex');
+        inputCmd.value = '';
+        renderCmd('');
+        setTimeout(() => inputCmd.focus(), 50);
+      }
+
+      function renderCmd(q) {
+        const query = (q || '').trim().toLowerCase();
+        const tabs = [
+          { label: 'Go to Home (Overview)', tab: 'home' },
+          { label: 'Go to Shifts & Procedures', tab: 'shifts' },
+          { label: 'Go to Study (Knowledge Base)', tab: 'study' },
+          { label: 'Go to Research Tracker', tab: 'research' },
+          { label: 'Go to Finance', tab: 'finance' },
+          { label: 'Go to Profile & Certifications', tab: 'profile' }
+        ].filter(t => !query || t.label.toLowerCase().includes(query));
+
+        const studyMatches = (state.study || [])
+          .filter(s => query && (s.topic.toLowerCase().includes(query) || (s.notes || '').toLowerCase().includes(query)))
+          .slice(0, 5)
+          .map(s => ({ label: `Study: ${s.topic}`, tab: 'study', studyId: s.id }));
+
+        const all = [...tabs, ...studyMatches];
+        cmdResults.innerHTML = all.map(item => `
+          <button type="button" data-cmd-tab="${item.tab}" ${item.studyId ? `data-cmd-study="${item.studyId}"` : ''} class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-900 hover:text-lime-400">
+            <span>${escapeHtml(item.label)}</span>
+            <span class="text-[10px] opacity-60">Jump</span>
+          </button>
+        `).join('') || '<div class="px-3 py-2 text-xs text-slate-400">No matches found.</div>';
+
+        cmdResults.querySelectorAll('[data-cmd-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.cmdStudy) selectedStudyId = btn.dataset.cmdStudy;
+            modalCmd.classList.add('hidden');
+            modalCmd.classList.remove('flex');
+            switchTab(btn.dataset.cmdTab);
+          });
+        });
+      }
+
+      document.getElementById('btn-open-cmd').addEventListener('click', openCmd);
+      inputCmd.addEventListener('input', () => renderCmd(inputCmd.value));
+      modalCmd.addEventListener('click', (e) => { if (e.target === modalCmd) { modalCmd.classList.add('hidden'); modalCmd.classList.remove('flex'); } });
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+        if (e.key === 'Escape') {
+          modalCmd.classList.add('hidden'); modalCmd.classList.remove('flex');
+          modalPad.classList.add('hidden'); modalPad.classList.remove('flex');
+          modalTimer.classList.add('hidden'); modalTimer.classList.remove('flex');
+        }
+      });
+
+      // ==================== NOTIFICATIONS ====================
+      const notifBtn = document.getElementById('btn-enable-notif');
+      const notifLabel = document.getElementById('notif-label');
+      const notifiedKeys = new Set();
+
+      function updateNotifButton() {
+        if (!('Notification' in window)) {
+          notifLabel.textContent = 'In-App';
+          return;
+        }
+        if (Notification.permission === 'granted') {
+          notifLabel.textContent = 'Alerts On';
+          notifBtn.classList.add('border-lime-500', 'bg-lime-50', 'text-lime-800');
+        } else if (Notification.permission === 'denied') {
+          notifLabel.textContent = 'Blocked';
+          notifBtn.classList.remove('border-lime-500', 'bg-lime-50', 'text-lime-800');
+        } else {
+          notifLabel.textContent = 'Alerts';
+        }
+      }
+
+      function sendNotification(title, body) {
+        showToast(`${title}: ${body}`);
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try { new Notification(title, { body }); } catch {}
+        }
+      }
+
+      notifBtn.addEventListener('click', () => {
+        if (!('Notification' in window)) {
+          showToast('Browser notifications not supported; using in-app alerts');
+          return;
+        }
+        if (Notification.permission === 'granted') {
+          sendNotification('LifeOS Alerts Active', 'You will be notified for shifts and scheduled activities.');
+          return;
+        }
+        Notification.requestPermission().then(perm => {
+          updateNotifButton();
+          if (perm === 'granted') sendNotification('LifeOS Alerts Enabled', 'Notifications are now turned on.');
+          else showToast('Using in-app toast alerts instead');
+        });
+      });
+
+      function checkScheduledNotifications() {
+        const now = new Date();
+        (state.achievements || []).forEach(a => {
+          if (a.notified || !a.date) return;
+          if (a.date === todayStr) {
+            if (a.time) {
+              const target = new Date(`${a.date}T${a.time}:00`);
+              const diffMin = (target - now) / 60000;
+              if (diffMin <= 0 && diffMin >= -15) {
+                a.notified = true; saveState();
+                sendNotification('Activity Reminder', `${a.title} (${a.time})`);
+              }
+            } else {
+              const key = `ach_${a.id}_${todayStr}`;
+              if (!notifiedKeys.has(key)) {
+                notifiedKeys.add(key); a.notified = true; saveState();
+                sendNotification("Today's Activity", `${a.title} (${a.category})`);
+              }
+            }
+          }
+        });
+        (state.shifts || []).filter(s => s.type !== 'Off').forEach(s => {
+          const { start } = getShiftRange(s);
+          const diffMin = (start - now) / 60000;
+          const key = `shift_${s.id}_${s.date}`;
+          if (diffMin > 0 && diffMin <= 30 && !notifiedKeys.has(key)) {
+            notifiedKeys.add(key);
+            sendNotification('Upcoming Shift', `${s.type} at ${s.location} starts in ${Math.round(diffMin)} min`);
+          }
+        });
+        (state.certifications || []).forEach(c => {
+          if (!c.expiry) return;
+          const daysLeft = Math.ceil((new Date(c.expiry + 'T00:00:00') - new Date(todayStr + 'T00:00:00')) / 86400000);
+          const key = `cert_${c.id}_${todayStr}`;
+          if (daysLeft <= 60 && !notifiedKeys.has(key)) {
+            notifiedKeys.add(key);
+            sendNotification(
+              daysLeft < 0 ? 'Certificate Expired' : 'Renewal Reminder',
+              daysLeft < 0 ? `${c.name} expired on ${c.expiry}` : `${c.name} expires in ${daysLeft} days (${c.expiry})`
+            );
+          }
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+      }
+
+      updateNotifButton();
+      setInterval(updateShiftCountdown, 1000);
+      setInterval(checkScheduledNotifications, 30000);
+      switchTab('home');
+    })();
+  </script>
+</body>
+</html>
