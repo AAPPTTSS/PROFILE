@@ -188,24 +188,32 @@
       </div>
 
       <!-- Quick Notes Thread (Home) -->
-      <aside class="glass-card rounded-3xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
+      <aside class="glass-card rounded-3xl p-5">
+        <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
             <h2 class="text-sm font-extrabold text-slate-900">Notes Thread</h2>
-            <p class="text-[11px] text-slate-500">Post a topic and reply to yourself anytime.</p>
+            <p class="text-[11px] text-slate-500">Post on the left and scroll your feed on the right.</p>
           </div>
           <span class="remark-count rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">0 threads</span>
         </div>
 
-        <form class="form-remark space-y-2">
-          <textarea rows="2" placeholder="Start a topic or write anything..." class="input-remark-text w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 outline-none focus:border-slate-900 focus:bg-white" required></textarea>
-          <div class="flex items-center gap-2">
-            <input type="text" placeholder="Optional #tag" class="input-remark-tag flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] text-slate-700 outline-none focus:border-slate-900 focus:bg-white" />
-            <button type="submit" class="shrink-0 rounded-xl bg-slate-900 px-4 py-1.5 text-xs font-bold text-lime-400 transition hover:bg-slate-800">Post</button>
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <!-- Left: Composer -->
+          <div class="lg:col-span-5">
+            <form class="form-remark space-y-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 lg:sticky lg:top-20">
+              <textarea rows="4" placeholder="What's happening or what did you learn today?" class="input-remark-text w-full resize-none rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-900 outline-none focus:border-slate-900" required></textarea>
+              <div class="flex items-center gap-2">
+                <input type="text" placeholder="Optional #tag" class="input-remark-tag flex-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11px] text-slate-700 outline-none focus:border-slate-900" />
+                <button type="submit" class="shrink-0 rounded-full bg-slate-900 px-5 py-1.5 text-xs font-bold text-lime-400 transition hover:bg-slate-800">Post</button>
+              </div>
+            </form>
           </div>
-        </form>
 
-        <div class="remark-feed max-h-[420px] space-y-3 overflow-y-auto pr-1 no-scrollbar"></div>
+          <!-- Right: Scrollable X-Style Feed -->
+          <div class="lg:col-span-7 lg:border-l lg:border-slate-100 lg:pl-5">
+            <div class="remark-feed max-h-[540px] divide-y divide-slate-100 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
       </aside>
 
       <!-- Packing & Rotation Checklist -->
@@ -403,8 +411,8 @@
       </div>
 
       <!-- Synced Notes Thread (Study) -->
-      <aside class="glass-card rounded-3xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
+      <aside class="glass-card rounded-3xl p-5">
+        <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
             <h2 class="text-sm font-extrabold text-slate-900">Notes Thread</h2>
             <p class="text-[11px] text-slate-500">Synced with your Home screen — post and reply anytime.</p>
@@ -412,15 +420,23 @@
           <span class="remark-count rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">0 threads</span>
         </div>
 
-        <form class="form-remark space-y-2">
-          <textarea rows="2" placeholder="Start a topic or write anything..." class="input-remark-text w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 outline-none focus:border-slate-900 focus:bg-white" required></textarea>
-          <div class="flex items-center gap-2">
-            <input type="text" placeholder="Optional #tag" class="input-remark-tag flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] text-slate-700 outline-none focus:border-slate-900 focus:bg-white" />
-            <button type="submit" class="shrink-0 rounded-xl bg-slate-900 px-4 py-1.5 text-xs font-bold text-lime-400 transition hover:bg-slate-800">Post</button>
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <!-- Left: Composer -->
+          <div class="lg:col-span-5">
+            <form class="form-remark space-y-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 lg:sticky lg:top-20">
+              <textarea rows="4" placeholder="What's happening or what did you learn today?" class="input-remark-text w-full resize-none rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-900 outline-none focus:border-slate-900" required></textarea>
+              <div class="flex items-center gap-2">
+                <input type="text" placeholder="Optional #tag" class="input-remark-tag flex-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11px] text-slate-700 outline-none focus:border-slate-900" />
+                <button type="submit" class="shrink-0 rounded-full bg-slate-900 px-5 py-1.5 text-xs font-bold text-lime-400 transition hover:bg-slate-800">Post</button>
+              </div>
+            </form>
           </div>
-        </form>
 
-        <div class="remark-feed max-h-[380px] space-y-3 overflow-y-auto pr-1 no-scrollbar"></div>
+          <!-- Right: Scrollable X-Style Feed -->
+          <div class="lg:col-span-7 lg:border-l lg:border-slate-100 lg:pl-5">
+            <div class="remark-feed max-h-[540px] divide-y divide-slate-100 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
       </aside>
 
       <form id="form-study" class="glass-card hidden grid-cols-1 gap-3 rounded-2xl p-4 sm:grid-cols-2">
@@ -1211,34 +1227,34 @@
         const html = items.map(r => {
           const replies = Array.isArray(r.replies) ? r.replies : [];
           return `
-          <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 transition hover:border-slate-300 hover:bg-white">
+          <div class="py-3.5 first:pt-0 transition hover:bg-slate-50/60 px-2 rounded-xl">
             <!-- Parent Post -->
-            <div class="flex items-start gap-2.5">
+            <div class="flex items-start gap-3">
               <div class="flex flex-col items-center">
-                <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[10px] font-extrabold text-lime-400">${escapeHtml(initials)}</div>
-                ${replies.length ? '<div class="mt-1 w-0.5 flex-1 bg-slate-200 min-h-[14px]"></div>' : ''}
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[11px] font-extrabold text-lime-400">${escapeHtml(initials)}</div>
+                ${replies.length ? '<div class="mt-1.5 w-0.5 flex-1 bg-slate-200 min-h-[16px]"></div>' : ''}
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5">
                     <span class="text-xs font-extrabold text-slate-900">@${escapeHtml(handle)}</span>
-                    <span class="text-[10px] font-medium text-slate-400">• ${escapeHtml(r.createdAt || '')}</span>
+                    <span class="text-[10px] font-medium text-slate-400">· ${escapeHtml(r.createdAt || '')}</span>
                   </div>
                   <button data-rmdel="${r.id}" type="button" class="text-[11px] font-bold text-slate-400 hover:text-rose-600">×</button>
                 </div>
                 <p class="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-800">${escapeHtml(r.text)}</p>
-                <div class="mt-2 flex flex-wrap items-center gap-2">
+                <div class="mt-2 flex flex-wrap items-center gap-3">
                   ${r.tag ? `<span class="rounded-md bg-lime-100 px-2 py-0.5 text-[10px] font-bold text-lime-800">${escapeHtml(r.tag)}</span>` : ''}
-                  <button data-rmreply-toggle="${r.id}" type="button" class="text-[10px] font-bold text-slate-500 hover:text-slate-900">Reply${replies.length ? ` (${replies.length})` : ''}</button>
+                  <button data-rmreply-toggle="${r.id}" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-slate-900">Reply${replies.length ? ` (${replies.length})` : ''}</button>
                 </div>
               </div>
             </div>
 
             <!-- Thread Replies -->
             ${replies.length ? `
-              <div class="mt-2.5 space-y-2 border-l-2 border-slate-200 pl-3 ml-3">
+              <div class="mt-2.5 space-y-2 border-l-2 border-slate-200 pl-3 ml-4">
                 ${replies.map(rep => `
-                  <div class="rounded-xl bg-white/90 px-2.5 py-2 border border-slate-100">
+                  <div class="rounded-xl bg-slate-50 px-3 py-2">
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-[10px] font-medium text-slate-400">${escapeHtml(rep.createdAt || '')}</span>
                       <button data-rmrepdel="${r.id}:${rep.id}" type="button" class="text-[10px] font-bold text-slate-400 hover:text-rose-600">×</button>
@@ -1249,12 +1265,12 @@
               </div>` : ''}
 
             <!-- Inline Reply Form -->
-            <form data-rmreply-form="${r.id}" class="mt-2.5 hidden gap-1.5 pl-9">
-              <input type="text" placeholder="Write a reply to this thread..." class="flex-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-900 outline-none focus:border-slate-900" required />
-              <button type="submit" class="rounded-xl bg-slate-900 px-3 py-1.5 text-[10px] font-bold text-lime-400 hover:bg-slate-800">Send</button>
+            <form data-rmreply-form="${r.id}" class="mt-2.5 hidden gap-1.5 pl-11">
+              <input type="text" placeholder="Post your reply..." class="flex-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] text-slate-900 outline-none focus:border-slate-900" required />
+              <button type="submit" class="rounded-full bg-slate-900 px-3.5 py-1.5 text-[10px] font-bold text-lime-400 hover:bg-slate-800">Reply</button>
             </form>
           </div>`;
-        }).join('') || '<div class="text-xs text-slate-400">No threads posted yet.</div>';
+        }).join('') || '<div class="py-8 text-center text-xs text-slate-400">No posts yet. Write something on the left to start your feed.</div>';
 
         feeds.forEach(feed => {
           feed.innerHTML = html;
@@ -1798,128 +1814,6 @@
           ? `Saved "${newEntry.topic}" • Linked to ${related.length} topic${related.length > 1 ? 's' : ''}`
           : `Saved "${newEntry.topic}"`);
       });
-
-      document.getElementById('form-remark')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const textEl = document.getElementById('input-remark-text');
-        const tagEl = document.getElementById('input-remark-tag');
-        const text = textEl.value.trim();
-        if (!text) return;
-        let tag = tagEl.value.trim();
-        if (tag && !tag.startsWith('#')) tag = '#' + tag;
-        if (!Array.isArray(state.remarks)) state.remarks = [];
-        state.remarks.unshift({
-          id: uid('rm'),
-          text,
-          tag,
-          createdAt: new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-        });
-        textEl.value = '';
-        tagEl.value = '';
-        saveState(true);
-        renderRemarks();
-        showToast('Remark posted');
-      });
-
-      function renderRemarks() {
-        const feed = document.getElementById('remark-feed');
-        const countEl = document.getElementById('remark-count');
-        if (!feed || !countEl) return;
-        const items = Array.isArray(state.remarks) ? state.remarks : [];
-        countEl.textContent = `${items.length} thread${items.length === 1 ? '' : 's'}`;
-        const p = state.profile || defaultState.profile;
-        const handle = (p.username || '').replace(/^@+/, '').trim() || (p.initials || 'OS').toLowerCase();
-        const initials = (p.initials || 'OS').toUpperCase().slice(0, 2);
-
-        feed.innerHTML = items.map(r => {
-          const replies = Array.isArray(r.replies) ? r.replies : [];
-          return `
-          <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 transition hover:border-slate-300 hover:bg-white">
-            <!-- Parent Post -->
-            <div class="flex items-start gap-2.5">
-              <div class="flex flex-col items-center">
-                <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[10px] font-extrabold text-lime-400">${escapeHtml(initials)}</div>
-                ${replies.length ? '<div class="mt-1 w-0.5 flex-1 bg-slate-200 min-h-[14px]"></div>' : ''}
-              </div>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-xs font-extrabold text-slate-900">@${escapeHtml(handle)}</span>
-                    <span class="text-[10px] font-medium text-slate-400">• ${escapeHtml(r.createdAt || '')}</span>
-                  </div>
-                  <button data-rmdel="${r.id}" type="button" class="text-[11px] font-bold text-slate-400 hover:text-rose-600">×</button>
-                </div>
-                <p class="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-800">${escapeHtml(r.text)}</p>
-                <div class="mt-2 flex flex-wrap items-center gap-2">
-                  ${r.tag ? `<span class="rounded-md bg-lime-100 px-2 py-0.5 text-[10px] font-bold text-lime-800">${escapeHtml(r.tag)}</span>` : ''}
-                  <button data-rmreply-toggle="${r.id}" type="button" class="text-[10px] font-bold text-slate-500 hover:text-slate-900">Reply${replies.length ? ` (${replies.length})` : ''}</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Thread Replies -->
-            ${replies.length ? `
-              <div class="mt-2.5 space-y-2 border-l-2 border-slate-200 pl-3 ml-3">
-                ${replies.map(rep => `
-                  <div class="rounded-xl bg-white/90 px-2.5 py-2 border border-slate-100">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-[10px] font-medium text-slate-400">${escapeHtml(rep.createdAt || '')}</span>
-                      <button data-rmrepdel="${r.id}:${rep.id}" type="button" class="text-[10px] font-bold text-slate-400 hover:text-rose-600">×</button>
-                    </div>
-                    <p class="mt-0.5 whitespace-pre-line text-xs leading-relaxed text-slate-700">${escapeHtml(rep.text)}</p>
-                  </div>
-                `).join('')}
-              </div>` : ''}
-
-            <!-- Inline Reply Form -->
-            <form data-rmreply-form="${r.id}" class="mt-2.5 hidden gap-1.5 pl-9">
-              <input type="text" placeholder="Write a reply to this thread..." class="flex-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-900 outline-none focus:border-slate-900" required />
-              <button type="submit" class="rounded-xl bg-slate-900 px-3 py-1.5 text-[10px] font-bold text-lime-400 hover:bg-slate-800">Send</button>
-            </form>
-          </div>`;
-        }).join('') || '<div class="text-xs text-slate-400">No threads posted yet.</div>';
-
-        feed.querySelectorAll('[data-rmdel]').forEach(btn => btn.addEventListener('click', () => {
-          state.remarks = (state.remarks || []).filter(x => x.id !== btn.dataset.rmdel);
-          saveState();
-          renderRemarks();
-        }));
-
-        feed.querySelectorAll('[data-rmreply-toggle]').forEach(btn => btn.addEventListener('click', () => {
-          const form = feed.querySelector(`[data-rmreply-form="${btn.dataset.rmreplyToggle}"]`);
-          if (!form) return;
-          form.classList.toggle('hidden');
-          form.classList.toggle('flex');
-          if (!form.classList.contains('hidden')) form.querySelector('input')?.focus();
-        }));
-
-        feed.querySelectorAll('[data-rmreply-form]').forEach(form => form.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const input = form.querySelector('input');
-          const text = input.value.trim();
-          if (!text) return;
-          const parent = (state.remarks || []).find(x => x.id === form.dataset.rmreplyForm);
-          if (!parent) return;
-          if (!Array.isArray(parent.replies)) parent.replies = [];
-          parent.replies.push({
-            id: uid('rep'),
-            text,
-            createdAt: new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-          });
-          saveState(true);
-          renderRemarks();
-        }));
-
-        feed.querySelectorAll('[data-rmrepdel]').forEach(btn => btn.addEventListener('click', () => {
-          const [parentId, repId] = btn.dataset.rmrepdel.split(':');
-          const parent = (state.remarks || []).find(x => x.id === parentId);
-          if (parent && Array.isArray(parent.replies)) {
-            parent.replies = parent.replies.filter(rep => rep.id !== repId);
-            saveState();
-            renderRemarks();
-          }
-        }));
-      }
 
       function renderStudy() {
         const baseItems = studyReviewOnly ? state.study.filter(s => s.needsReview) : state.study;
