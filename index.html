@@ -987,7 +987,7 @@
         return tokenClient;
       }
 
-      async function findDriveFileId() {
+      async function findDriveFileId() { headers: { Authorization: `Bearer ${accessToken}` }, cache: 'no-store' }
         if (!hasValidToken()) return null;
         if (driveFileId) return driveFileId;
         const res = await fetch(
@@ -1080,7 +1080,10 @@
           if (json?.id) driveFileId = json.id;
           return true;
         },
-        async loadState() {
+        async loadState() const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+  headers: { Authorization: `Bearer ${accessToken}` },
+  cache: 'no-store'
+});
           if (!hasValidToken()) return null;
           const fileId = await findDriveFileId();
           if (!fileId) return null;
@@ -2807,6 +2810,21 @@
       const notifBtn = document.getElementById('btn-enable-notif');
       const notifLabel = document.getElementById('notif-label');
       const notifiedKeys = new Set();
+      let isAutoSyncing = false;
+async function autoBackgroundSync() {
+  if (isAutoSyncing || !currentUser?.id || !isCloudHydrated || !window.__lifeosCloud?.hasValidToken?.()) return;
+  isAutoSyncing = true;
+  try {
+    await loadAccountData(currentUser.id);
+  } catch {} finally {
+    isAutoSyncing = false;
+  }
+}
+setInterval(() => {
+  if (document.visibilityState === 'visible') autoBackgroundSync();
+}, 15000);
+window.addEventListener('focus', autoBackgroundSync);
+window.addEventListener('online', autoBackgroundSync);
 
       function updateNotifButton() {
         if (!('Notification' in window)) {
